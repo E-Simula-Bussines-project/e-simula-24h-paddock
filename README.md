@@ -10,7 +10,9 @@ npm run build
 python3 -m http.server 8080
 ```
 
-Abrir http://localhost:8080/. Usuarios: `alumno`, `profesor`, `admin`. Contraseña: `1234`.
+Abrir https://e-simula-bussines-project.github.io/e-simula-24h-paddock/pages/login.html. 
+
+Usuarios: `alumno`, `profesor`, `admin`. Contraseña: `1234`.
 
 ## Estructura
 
