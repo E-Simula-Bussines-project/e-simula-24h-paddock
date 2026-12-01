@@ -13,14 +13,14 @@
         var first = r[1].split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         return { id: r[0], nombre: r[1], email: first + '@alumnos.centro.cat', tel: '6' + (10000000 + i * 3719311).toString().slice(0, 8), ciclo: r[2], clase: r[3], grupo: r[4], alta: '2025-09-' + String(10 + i).padStart(2, '0') };
     });
-    var nextS = 100, nextG = 10, role: Rol = (document.body.dataset.rol as Rol) || 'alumno', meId = 1, tab = 'alumnos', fCiclo = '', fClase = '', fQ = '';
+    var nextS = 100, nextG = 10, role: Rol = (document.body.dataset.rol as Rol) || 'alumno', meId = 1, tab = role === 'profesor' ? 'estado' : 'alumnos', fCiclo = '', fClase = '', fQ = '';
     function $(s) { return document.querySelector(s); }
     var app = $('#app'), dlg = $('#dlg'), frm = $('#frm');
     function fv(f, k) { var _a; return String((_a = f.get(k)) !== null && _a !== void 0 ? _a : ''); }
-    var FOTOS_PREVIEW = ["assets/usuario-01.webp", "assets/usuario-02.webp", "assets/usuario-03.webp", "assets/usuario-04.webp", "assets/usuario-05.webp", "assets/usuario-06.webp", "assets/usuario-07.webp", "assets/usuario-08.webp", "assets/usuario-09.webp", "assets/usuario-10.webp", "assets/usuario-11.webp", "assets/usuario-12.webp", "assets/usuario-13.webp", "assets/usuario-14.webp", "assets/usuario-15.webp", "assets/usuario-16.webp", "assets/usuario-17.webp", "assets/usuario-18.webp"];
+    var FOTOS_PREVIEW=["assets/usuario-01.webp","assets/usuario-02.webp","assets/usuario-03.webp","assets/usuario-04.webp","assets/usuario-05.webp","assets/usuario-06.webp","assets/usuario-07.webp","assets/usuario-08.webp","assets/usuario-09.webp","assets/usuario-10.webp","assets/usuario-11.webp","assets/usuario-12.webp","assets/usuario-13.webp","assets/usuario-14.webp","assets/usuario-15.webp","assets/usuario-16.webp","assets/usuario-17.webp","assets/usuario-18.webp"];
     function face(seed: number, name: string, adulto?: boolean) {
-        var id = adulto ? 14 + (seed - 101 + 4) % 4 : seed === 14 ? 18 : (seed - 1) % 13 + 1;
-        return '<img src="' + FOTOS_PREVIEW[id - 1] + '" alt="">';
+        var id=adulto?14+(seed-101+4)%4:seed===14?18:(seed-1)%13+1;
+        return '<img src="'+FOTOS_PREVIEW[id-1]+'" alt="">';
     }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function ini(n) { return n.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
@@ -107,15 +107,64 @@
             out += '<div class="alert" role="status"><span><b>' + inc + (inc === 1 ? ' grupo tiene' : ' grupos tienen') + ' menos de ' + MIN + ' alumnos.</b> Añade alumnos para completarlos.</span><button class="btn sm" data-tab="grupos">Ver grupos</button></div>';
         return out;
     }
+    var rondaPartida = Number(localStorage.getItem('ronda')) || 5;
+    if (rondaPartida < 1 || rondaPartida > 12) rondaPartida = 5;
+    var gestion = { ronda: rondaPartida, iniciada: false, fecha: '', finalizada: false };
+    try {
+        var guardada = localStorage.getItem('paddock-gestion-ronda');
+        if (guardada) { var g = JSON.parse(guardada); if(g.ronda >= 1 && g.ronda <= 12) gestion = g; }
+    } catch (e) {}
+    function guardarGestion() {
+        localStorage.setItem('paddock-gestion-ronda', JSON.stringify(gestion));
+        localStorage.setItem('ronda', String(gestion.ronda));
+    }
+    function fechaPropuesta() {
+        var d = new Date(Date.now() + 7 * 86400000);
+        return plazoMadrid(d);
+    }
+    function estadosEquipos() {
+        var cerradas = JSON.parse(localStorage.getItem('paddock-cerradas') || '{}');
+        return groups.map(function (g) {
+            return { grupo: g, cerrada: gestion.iniciada && (g.id === 1 ? !!cerradas[gestion.ronda] : g.id % 2 !== 0) };
+        });
+    }
+    function tblEstado() {
+        var ronda = gestion.ronda, equipos = estadosEquipos();
+        var vencida = gestion.iniciada && fechaMadrid(gestion.fecha) <= Date.now();
+        var cerradas = vencida ? equipos.length : equipos.filter(function (e) { return e.cerrada; }).length;
+        var estado = gestion.finalizada ? 'Temporada finalizada' : !gestion.iniciada ? 'Pendiente de inicio' : vencida ? 'Plazo finalizado' : 'Abierta';
+        var filas = equipos.map(function (e) {
+            var etiqueta = gestion.finalizada ? 'Finalizada' : !gestion.iniciada ? 'Sin iniciar' : (e.cerrada || vencida) ? 'Cerrada' : 'Pendiente';
+            return '<tr><td><b>' + esc(e.grupo.n) + '</b><br><small>' + members(e.grupo.id).length + ' alumnos</small></td><td>' + ronda + ' / 12</td><td><span class="badge ' + (e.cerrada || vencida ? 'b-DAW' : 'b-warn') + '">' + etiqueta + '</span></td><td>' + (ronda > 1 ? '50 / 100' : '—') + '</td><td>' + (e.grupo.id===1 && e.cerrada && !vencida && !gestion.finalizada ? '<button class="btn ghost sm" data-a="reabrirRonda">Reabrir</button>' : '—') + '</td></tr>';
+        }).join('');
+        return '<div class="stats"><div class="stat"><b>' + ronda + ' / 12</b><span>Ronda actual</span></div>' +
+            '<div class="stat"><b>' + equipos.length + '</b><span>Escuderías</span></div>' +
+            '<div class="stat"><b>' + cerradas + ' / ' + equipos.length + '</b><span>Decisiones cerradas</span></div>' +
+            '<div class="stat"><b>' + (equipos.length - cerradas) + '</b><span>Pendientes</span></div></div>' +
+            '<section class="card" style="margin-bottom:16px"><h2>Gestión de la ronda</h2><p class="intro">Ronda ' + ronda + ' · ' + esc(RONDAS[ronda - 1][0]) + '</p><span class="badge ' + (gestion.iniciada && !vencida ? 'b-DAW' : 'b-warn') + '">' + estado + '</span>' +
+            '<div class="tools" style="margin-top:14px"><label class="grow">Fecha y hora límite<input id="limiteRonda" type="datetime-local" value="' + esc(gestion.fecha || fechaPropuesta()) + '" ' + (gestion.finalizada ? 'disabled' : '') + '></label>' +
+            (gestion.finalizada ? '' : '<button class="btn" data-a="iniciarRonda">' + (gestion.iniciada ? 'Guardar plazo' : 'Iniciar ronda') + '</button>') + '</div>' +
+            (gestion.iniciada && !gestion.finalizada ? '<div class="tools"><button class="btn ghost" data-a="avanzarRonda">' + (ronda === 12 ? 'Finalizar temporada' : 'Avanzar a la siguiente ronda') + '</button></div><p class="hint">En la versión final se avanzará cuando todos hayan cerrado o venza el plazo. En esta demo se puede avanzar con confirmación.</p>' : '<p class="hint">Configura el plazo para abrir la ronda a los equipos.</p>') + '</section>' +
+            '<section class="card"><h2>Estado de la partida</h2><div class="tablewrap"><table><thead><tr><th>Escudería</th><th>Ronda</th><th>Estado de decisiones</th><th>Valoración media</th><th>Acción</th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
+            '<p class="hint" style="margin:12px 0 0">Datos de ejemplo. La gestión de la ronda se guarda en este navegador.</p></section>';
+    }
     function viewProfe() {
-        var tabs = '<div class="vista tabs" role="group" aria-label="Secciones"><button data-tab="alumnos" aria-pressed="' + (tab === 'alumnos') + '">Alumnos</button><button data-tab="grupos" aria-pressed="' + (tab === 'grupos') + '">Grupos de trabajo</button><button data-tab="carreras" aria-pressed="' + (tab === 'carreras') + '">Carreras</button></div>';
+        var tabs = '<div class="vista tabs" role="group" aria-label="Secciones"><button data-tab="estado" aria-pressed="' + (tab === 'estado') + '">Estado de la partida</button><button data-tab="alumnos" aria-pressed="' + (tab === 'alumnos') + '">Alumnos</button><button data-tab="grupos" aria-pressed="' + (tab === 'grupos') + '">Grupos de trabajo</button></div>';
+        if (tab === 'perfil') {
+            app.innerHTML = '<section class="card"><div class="prof"><div class="avatar b-c">' + face(101, 'Ana', true) + '</div><div><h2>Ana Martínez</h2><p>Profesora · ana.martinez@centro.cat</p></div></div></section>';
+            return;
+        }
+        if (tab === 'estado') {
+            app.innerHTML = intro('Consulta el progreso de las escuderías en la ronda actual.') + tabs + tblEstado();
+            return;
+        }
         var sinG = students.filter(function (s) { return !s.grupo; }).length;
         var stats = '<div class="stats">' +
             '<div class="stat"><b>' + students.length + '</b><span>alumnos</span></div>' +
             CICLOS.map(function (c) { return '<div class="stat"><b>' + students.filter(function (s) { return s.ciclo === c; }).length + '</b><span>' + c + '</span></div>'; }).join('') +
             '<div class="stat"><b>' + groups.length + '</b><span>grupos</span></div>' +
             '<div class="stat"><b>' + sinG + '</b><span>sin grupo</span></div></div>';
-        app.innerHTML = intro('Desde aquí gestionas a los alumnos y sus grupos. Pulsa un grupo de la lista para ver quién está dentro.') + alerts() + profCard() + stats + tabs + (tab === 'alumnos' ? tblAlumnos() : tab === 'carreras' ? tblCarreras() : tblGrupos());
+        app.innerHTML = intro('Desde aquí gestionas a los alumnos y sus grupos. Pulsa un grupo de la lista para ver quién está dentro.') + alerts() + profCard() + stats + tabs + (tab === 'alumnos' ? tblAlumnos() : tblGrupos());
     }
     function profCard() {
         return '<section class="card pgrid" aria-labelledby="pp"><div class="prof" style="margin:0"><div class="avatar b-c">' + face(101, 'Ana', true) + '</div><div><h2 id="pp">Ana Martínez</h2><div style="color:var(--muted)">Profesora · ana.martinez@centro.cat</div></div></div>' + '<div><h2>Grupos de trabajo</h2><p style="color:var(--muted)">Consulta y gestiona los equipos de alumnos.</p><button class="btn ghost sm" data-tab="grupos">Ver grupos</button></div></section>';
@@ -129,15 +178,15 @@
             '<button class="btn" data-a="newS">Añadir alumno</button></div>';
         var rows = list.map(function (s) {
             var g = gById(s.grupo);
-            return '<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:36px;height:36px">' + face(s.id, s.nombre) + '</span><span><b>' + esc(s.nombre) + '</b><br><small style="color:var(--muted)">' + esc(s.email) + '</small></span></div></td><td>' + cb(s.ciclo) + '</td><td><select data-asg="' + s.id + '" aria-label="Grupo de trabajo de ' + esc(s.nombre) + '">' + groupOpts(s.grupo, s.id) + '</select></td>' +
+            return '<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:36px;height:36px">' + face(s.id,s.nombre) + '</span><span><b>' + esc(s.nombre) + '</b><br><small style="color:var(--muted)">' + esc(s.email) + '</small></span></div></td><td>' + cb(s.ciclo) + '</td><td><select data-asg="' + s.id + '" aria-label="Grupo de trabajo de ' + esc(s.nombre) + '">' + groupOpts(s.grupo, s.id) + '</select></td>' +
                 '<td class="act"><button class="btn ghost sm" data-a="editS" data-id="' + s.id + '">Editar</button> <button class="btn danger sm" data-a="delS" data-id="' + s.id + '">Eliminar</button></td></tr>';
         }).join('');
         return '<section class="card" aria-labelledby="at"><h2 id="at">Todos los alumnos (' + list.length + ')</h2>' + tools +
             (list.length ? '<div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Ciclo</th><th>Grupo de trabajo</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="empty">Ningún alumno coincide con los filtros.</p>') + '</section>';
     }
     function tblCarreras() {
-        var rows = RONDAS.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
-        return '<section class="card"><h2>Carreras de la temporada</h2><p>6 carreras · 18 rondas</p><div class="tablewrap"><table><thead><tr><th>Ronda</th><th>Carrera o fase</th><th>Tramo</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+        var rows = RONDAS.map(function (r,i) { return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>'; }).join('');
+        return '<section class="card"><h2>Carreras de la temporada</h2><p>3 carreras · 12 rondas</p><div class="tablewrap"><table><thead><tr><th>Ronda</th><th>Carrera o fase</th><th>Tramo</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
     }
     function tblGrupos() {
         var cards = groups.map(function (g) {
@@ -153,14 +202,10 @@
     /* ---------- DIALOGOS ---------- */
     function open(html, onSubmit) {
         frm.innerHTML = html + '<p class="err" id="err" role="alert"></p>';
-        frm.onsubmit = function (e) {
-            e.preventDefault();
-            var ok = onSubmit(new FormData(frm));
-            if (ok !== false) {
-                dlg.close();
-                render();
-            }
-        };
+        frm.onsubmit = function (e) { e.preventDefault(); var ok = onSubmit(new FormData(frm)); if (ok !== false) {
+            dlg.close();
+            render();
+        } };
         var cancel = frm.querySelector('[data-cancel]');
         if (cancel)
             cancel.onclick = function () { dlg.close(); };
@@ -246,7 +291,33 @@
             return;
         }
         var a = t.dataset.a, id = Number(t.dataset.id);
-        if (a === 'editme')
+        if (a === 'iniciarRonda' && role === 'profesor' && !gestion.finalizada) {
+            var fecha = ($('#limiteRonda') as HTMLInputElement).value;
+            if (!fecha || fechaMadrid(fecha) <= Date.now()) { toast('Introduce una fecha límite futura'); return; }
+            gestion.fecha = fecha;
+            gestion.iniciada = true;
+            guardarGestion();
+            render();
+            toast('Ronda abierta y plazo guardado');
+        }
+        else if (a === 'reabrirRonda' && role === 'profesor' && gestion.iniciada && !gestion.finalizada) {
+            var ci = JSON.parse(localStorage.getItem('paddock-cerradas') || '{}');
+            delete ci[gestion.ronda];
+            localStorage.setItem('paddock-cerradas', JSON.stringify(ci));
+            render();
+            toast('Ronda reabierta para Grupo Alfa');
+        }
+        else if (a === 'avanzarRonda' && role === 'profesor' && gestion.iniciada && !gestion.finalizada) {
+            if (!confirm('¿Avanzar la ronda? Los resultados de esta demo son provisionales.')) return;
+            if (gestion.ronda === 12) gestion.finalizada = true;
+            else gestion.ronda++;
+            gestion.iniciada = false;
+            gestion.fecha = '';
+            guardarGestion();
+            render();
+            toast(gestion.finalizada ? 'Temporada finalizada' : 'Nueva ronda pendiente de inicio');
+        }
+        else if (a === 'editme')
             meForm();
         else if (a === 'newS')
             studentForm();
@@ -273,13 +344,8 @@
         }
         else if (a === 'delG') {
             var g2 = gById(id), c = members(id).length;
-            confirmBox('Eliminar grupo', '¿Eliminar <b>' + esc(g2.n) + '</b>?' + (c ? ' Sus ' + c + ' alumnos quedarán sin grupo.' : ''), 'Eliminar grupo', function () {
-                students.forEach(function (s) {
-                    if (s.grupo === id)
-                        s.grupo = null;
-                });
-                groups = groups.filter(function (x) { return x.id !== id; });
-            });
+            confirmBox('Eliminar grupo', '¿Eliminar <b>' + esc(g2.n) + '</b>?' + (c ? ' Sus ' + c + ' alumnos quedarán sin grupo.' : ''), 'Eliminar grupo', function () { students.forEach(function (s) { if (s.grupo === id)
+                s.grupo = null; }); groups = groups.filter(function (x) { return x.id !== id; }); });
         }
     });
     document.addEventListener('change', function (e) {
@@ -311,20 +377,20 @@
     /* ---------- ADMIN: simulador GT ---------- */
     var TUT: Tutor[] = [{ id: 1, n: 'Ana Martínez', e: 'ana.martinez@centro.cat', c: 'DAM, DAW' }, { id: 2, n: 'Carlos Ibáñez', e: 'carlos.ibanez@centro.cat', c: 'ASIX' }, { id: 3, n: 'Rosa Pons', e: 'rosa.pons@centro.cat', c: 'DAW, ASIX' }];
     var COCHES = ['Porsche 911 GT3 R', 'Ferrari 296 GT3', 'Mercedes-AMG GT3', 'BMW M4 GT3', 'Audi R8 LMS GT3', 'Lamborghini Huracán GT3'];
-    var RONDAS = [["Entrega de la escudería", "Declara tu estrategia y puja por pilotos"], ["Test oficial", "Llegan patrocinadores y fichajes"], ["6 Horas de Prometeo", "Tramo 1 · 0 a 3 h"], ["6 Horas de Prometeo", "Tramo 2 · 3 a 6 h"], ["12 Horas Quantum Race", "Tramo 1 · 0 a 6 h"], ["12 Horas Quantum Race", "Tramo 2 · 6 a 12 h"], ["6 Horas de las Ardenas", "Tramo 1 · 0 a 3 h"], ["6 Horas de las Ardenas", "Tramo 2 · 3 a 6 h"], ["Junta de patrocinadores", "Revisa el plan y el mercado de verano"], ["8 Horas de Eifel", "Tramo 1 · 0 a 4 h"], ["8 Horas de Eifel", "Tramo 2 · 4 a 8 h"], ["10 Horas del Atardecer", "Tramo 1 · 0 a 5 h"], ["10 Horas del Atardecer", "Tramo 2 · 5 a 10 h"], ["24 Horas del Mare Nostrum", "Preparación de la final"], ["24 Horas del Mare Nostrum", "Tramo 1 · 0 a 8 h"], ["24 Horas del Mare Nostrum", "Tramo 2 · 8 a 16 h"], ["24 Horas del Mare Nostrum", "Tramo 3 · 16 a 24 h"], ["Cierre del ejercicio", "Memoria y defensa ante el consejo"]];
+    var RONDAS = [["Entrega de la escudería", "Declara tu estrategia y puja por pilotos"], ["Test oficial", "Llegan patrocinadores y fichajes"], ["6 Horas de Prometeo", "Tramo 1 · 0 a 3 h"], ["6 Horas de Prometeo", "Tramo 2 · 3 a 6 h"], ["12 Horas Quantum Race", "Tramo 1 · 0 a 6 h"], ["12 Horas Quantum Race", "Tramo 2 · 6 a 12 h"], ["Junta de patrocinadores", "Revisa el plan y el mercado de verano"], ["24 Horas del Mare Nostrum", "Preparación de la final"], ["24 Horas del Mare Nostrum", "Tramo 1 · 0 a 8 h"], ["24 Horas del Mare Nostrum", "Tramo 2 · 8 a 16 h"], ["24 Horas del Mare Nostrum", "Tramo 3 · 16 a 24 h"], ["Cierre del ejercicio", "Memoria y defensa ante el consejo"]];
     var PART: Partida[] = [], nextP = 1, nextT = 10, aTab = 'partidas';
     groups.forEach(function (g, i) { g.t = TUT[i % 3].id; g.coche = COCHES[i % COCHES.length]; });
     function addDays(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
-    function gen(d) { return RONDAS.map(function (r, i) { return { n: i + 1, f: addDays(d.inicio, i * d.cada), nombre: r[0], tramo: r[1] }; }); }
-    function mkPart(d) { PART.push(Object.assign({}, d, { nr: 18, id: nextP++, rondas: gen(d) })); }
-    mkPart({ nombre: 'Temporada 1', nr: 18, inicio: '2026-12-07', cada: 7, estado: 'Abierta' });
-    mkPart({ nombre: 'Temporada 2', nr: 18, inicio: '2027-01-11', cada: 14, estado: 'Borrador' });
+    function gen(d) { return RONDAS.map(function(r,i){return {n:i+1,f:addDays(d.inicio,i*d.cada),nombre:r[0],tramo:r[1]};}); }
+    function mkPart(d) { PART.push(Object.assign({}, d, { nr:12, id: nextP++, rondas: gen(d) })); }
+    mkPart({nombre:'Temporada 1',nr:12,inicio:'2026-12-07',cada:7,estado:'Abierta'});
+    mkPart({nombre:'Temporada 2',nr:12,inicio:'2027-01-11',cada:14,estado:'Borrador'});
     function pById(id) { return PART.filter(function (p) { return p.id === id; })[0]; }
     function tById(id) { return TUT.filter(function (t) { return t.id === id; })[0]; }
     function tn(id) { var t = tById(id); return t ? t.n : 'Sin tutor'; }
     function opt(a, v) { return a.map(function (x) { return `<option${x === v ? ' selected' : ''}>${x}</option>`; }).join(''); }
     var INTROS = {
-        partidas: 'Cada partida tiene 18 rondas. Configura su nombre y sus fechas.',
+        partidas: 'Cada partida tiene 12 rondas. Configura su nombre y sus fechas.',
         calendario: 'Puedes modificar las fechas, pero el calendario de carreras es fijo.',
         tutores: 'Los tutores son los profesores que acompañan a los equipos.',
         equipos: 'Un equipo son 2 o 3 alumnos que gestionan una escudería.'
@@ -359,9 +425,9 @@
     }
     function pForm(p0?: Partida) {
         var n = !p0;
-        var p = p0 || { id: 0, rondas: [], nombre: '', nr: 18, inicio: new Date().toISOString().slice(0, 10), cada: 7, estado: 'Borrador' };
-        open(`<h2>${n ? 'Crear partida' : 'Editar partida'}</h2><label>Nombre<input name="nombre" required value="${esc(p.nombre)}"></label><label>Número de rondas<input name="nr" value="18" readonly><small class="hint">Temporada completa de 18 rondas.</small></label><label>Fecha de la primera ronda<input name="inicio" type="date" required value="${p.inicio}"></label><label>Días entre rondas<input name="cada" type="number" min="1" max="90" required value="${p.cada}"><small class="hint">Por ejemplo, 7 significa una ronda cada semana.</small></label><label>Estado<select name="estado">${opt(['Borrador', 'Abierta', 'Finalizada'], p.estado)}</select><small class="hint">Borrador: aún se está preparando. Abierta: en marcha. Finalizada: terminada.</small></label>` + actions(n ? 'Crear partida' : 'Guardar cambios'), function (f) {
-            var d = { nombre: fv(f, 'nombre').trim(), nr: 18, inicio: fv(f, 'inicio'), cada: Number(fv(f, 'cada')), estado: fv(f, 'estado') };
+        var p=p0||{id:0,rondas:[],nombre:'',nr:12,inicio:new Date().toISOString().slice(0,10),cada:7,estado:'Borrador'};
+        open(`<h2>${n ? 'Crear partida' : 'Editar partida'}</h2><label>Nombre<input name="nombre" required value="${esc(p.nombre)}"></label><label>Número de rondas<input name="nr" value="12" readonly><small class="hint">Temporada completa de 12 rondas.</small></label><label>Fecha de la primera ronda<input name="inicio" type="date" required value="${p.inicio}"></label><label>Días entre rondas<input name="cada" type="number" min="1" max="90" required value="${p.cada}"><small class="hint">Por ejemplo, 7 significa una ronda cada semana.</small></label><label>Estado<select name="estado">${opt(['Borrador', 'Abierta', 'Finalizada'], p.estado)}</select><small class="hint">Borrador: aún se está preparando. Abierta: en marcha. Finalizada: terminada.</small></label>` + actions(n ? 'Crear partida' : 'Guardar cambios'), function (f) {
+            var d={nombre:fv(f,'nombre').trim(),nr:12,inicio:fv(f,'inicio'),cada:Number(fv(f,'cada')),estado:fv(f,'estado')};
             if (n) {
                 mkPart(d);
                 toast('Partida creada');
@@ -436,13 +502,8 @@
             tForm(tById(id));
         else if (a === 'delT') {
             var u = tById(id);
-            confirmBox('Dar de baja tutor', '¿Dar de baja a <b>' + esc(u.n) + '</b>? Sus equipos quedarán sin tutor.', 'Dar de baja', function () {
-                groups.forEach(function (g) {
-                    if (g.t === id)
-                        g.t = null;
-                });
-                TUT = TUT.filter(function (x) { return x.id !== id; });
-            });
+            confirmBox('Dar de baja tutor', '¿Dar de baja a <b>' + esc(u.n) + '</b>? Sus equipos quedarán sin tutor.', 'Dar de baja', function () { groups.forEach(function (g) { if (g.t === id)
+                g.t = null; }); TUT = TUT.filter(function (x) { return x.id !== id; }); });
         }
         else if (a === 'newE')
             eForm();
@@ -450,13 +511,8 @@
             eForm(gById(id));
         else if (a === 'delE') {
             var g = gById(id);
-            confirmBox('Eliminar equipo', '¿Eliminar <b>' + esc(g.n) + '</b>? Sus alumnos quedarán sin equipo.', 'Eliminar equipo', function () {
-                students.forEach(function (s) {
-                    if (s.grupo === id)
-                        s.grupo = null;
-                });
-                groups = groups.filter(function (x) { return x.id !== id; });
-            });
+            confirmBox('Eliminar equipo', '¿Eliminar <b>' + esc(g.n) + '</b>? Sus alumnos quedarán sin equipo.', 'Eliminar equipo', function () { students.forEach(function (s) { if (s.grupo === id)
+                s.grupo = null; }); groups = groups.filter(function (x) { return x.id !== id; }); });
         }
     });
     document.addEventListener('change', function (e) {
@@ -481,19 +537,22 @@
         render();
         toast('Grupo actualizado', true);
     });
-    function render() { document.querySelectorAll('#main-menu [data-tab], #main-menu [data-atab]').forEach(function (a) { if (a.getAttribute('data-tab') === tab || a.getAttribute('data-atab') === aTab)
-        a.setAttribute('aria-current', 'page');
-    else
-        a.removeAttribute('aria-current'); }); head(); role === 'alumno' ? viewAlumno() : role === 'admin' ? viewAdmin() : viewProfe(); }
+    function render() { document.querySelectorAll('#main-menu [data-tab], #main-menu [data-atab]').forEach(function(a){if(a.getAttribute('data-tab')===tab || a.getAttribute('data-atab')===aTab) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}); head(); role === 'alumno' ? viewAlumno() : role === 'admin' ? viewAdmin() : viewProfe(); }
+    document.querySelectorAll<HTMLElement>('#main-menu [data-tab], #main-menu [data-atab]').forEach(function (enlace) {
+        enlace.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (enlace.dataset.tab) tab = enlace.dataset.tab;
+            if (enlace.dataset.atab) aTab = enlace.dataset.atab;
+            render();
+        });
+    });
+    if (role === 'profesor') {
+        $('#usr').addEventListener('click', function (e) {
+            e.preventDefault();
+            tab = 'perfil';
+            render();
+        });
+    }
     render();
 })();
 
-document.querySelectorAll('#main-menu [data-tab], #main-menu [data-atab]').forEach(function (enlace) {
-    enlace.addEventListener('click', function (e) {
-        e.preventDefault();
-        const atributo = enlace.hasAttribute('data-tab') ? 'data-tab' : 'data-atab';
-        const valor = enlace.getAttribute(atributo);
-        const boton = document.querySelector<HTMLButtonElement>('#app button[' + atributo + '="' + valor + '"]');
-        if (boton) boton.click();
-    });
-});

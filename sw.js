@@ -1,10 +1,11 @@
-const VERSION = 'v15';
+const VERSION = 'v20';
 const CACHE = 'e-simula-' + VERSION;
 const CORE = [
   "./",
   "assets/circuito-01.webp",
   "assets/circuito-02.webp",
   "assets/gt.webp",
+  "assets/circuito-nocturno.webp",
   "assets/pista.webp",
   "assets/rrhh-01.webp",
   "assets/rrhh-02.webp",
@@ -48,8 +49,14 @@ const CORE = [
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "index.html",
-  "js/dashboard.js",
-  "js/finanzas.js",
+  "css/cliente.css",
+  "js/cliente.js",
+  "js/rondas.js",
+  "assets/oficial-logo.png",
+  "assets/oficial-marenostrum.png",
+  "assets/oficial-prometeo.png",
+  "assets/oficial-quantum.png",
+
   "js/login.js",
   "js/menu.js",
   "js/perfil.js",
