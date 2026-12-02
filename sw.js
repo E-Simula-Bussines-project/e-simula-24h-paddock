@@ -1,4 +1,4 @@
-const VERSION = 'v21';
+const VERSION = 'v23-acceso-menu';
 const CACHE = 'e-simula-' + VERSION;
 const CORE = [
   "./",
@@ -51,6 +51,11 @@ const CORE = [
   "index.html",
   "css/cliente.css",
   "js/cliente.js",
+  "js/motor-cliente.js",
+  "js/exportacion.js",
+  "css/simulador.css",
+  "pages/gestion-profesor.html",
+  "pages/gestion-admin.html",
   "js/rondas.js",
   "assets/oficial-logo.png",
   "assets/oficial-marenostrum.png",

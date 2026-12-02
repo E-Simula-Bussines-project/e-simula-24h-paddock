@@ -1,8 +1,21 @@
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 20%,#354154,transparent 60%),linear-gradient(125deg,#101722,#171e2a);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#151a23}.shell{width:min(100%,420px)}.brand{display:flex;align-items:center;justify-content:center;color:#fff;gap:12px;margin-bottom:30px}.brand b{font-size:clamp(24px,6vw,32px);font-weight:900;font-style:italic;letter-spacing:-1px;display:block;line-height:1.1}.brand em{color:#ef233c}.brand small{letter-spacing:.45em;font-size:11px;font-weight:650}.card{background:white;border:1px solid #e1e4eb;border-radius:14px;padding:28px;box-shadow:0 16px 40px #0004}h1{font-size:24px;margin:0 0 5px}p{color:#626c7b;margin:0 0 23px}label{display:grid;gap:6px;font-weight:650;margin:0 0 16px}input{min-width:0;width:100%;font:inherit;border:1px solid #cdd2dc;border-radius:8px;padding:12px}button{width:100%;border:0;border-radius:8px;background:#c40e27;color:white;font:700 15px system-ui;padding:14px;cursor:pointer}input:focus,button:focus-visible{outline:2px solid #c40e27;outline-offset:2px}.err{color:#b10c25;font-size:13px;margin:0 0 12px}.demo{margin:20px 0 0;padding-top:15px;border-top:1px solid #e1e4eb;color:#626c7b;font-size:12px}.demo b{color:#151a23}.foot{text-align:center;color:#b9c2d0;font-size:12px;margin-top:18px} @media(max-width:380px){.card{padding:20px}body{padding:16px}}
-/* Centrado del acceso, también en pantallas pequeñas. */
-body.login-page{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:24px;box-sizing:border-box}
-body.login-page>.shell{width:min(420px,100%);margin:0 auto;flex:none}
-body.login-page .brand{margin-bottom:20px}
+ .login-page,.login-page *{box-sizing:border-box}
+.login-page{margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:24px;background:linear-gradient(110deg,#07101dcc,#10172275),url('../assets/circuito-nocturno.webp') center/cover no-repeat;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#151a23}
+.login-page>.shell{width:min(420px,100%);margin:0 auto;flex:none}
+.login-page .brand{display:flex;align-items:center;justify-content:center;color:#fff;gap:12px;margin-bottom:20px}
+.login-page .official-logo{width:min(310px,100%);height:auto;object-fit:contain;filter:drop-shadow(0 2px 6px #0008)}
+.login-page .card{background:white;border:1px solid #e1e4eb;border-radius:14px;padding:28px;box-shadow:0 16px 40px #0005}
+.login-page h1{font-size:24px;margin:0 0 5px;color:#151a23}
+.login-page p{color:#626c7b;margin:0 0 23px}
+.login-page label{display:grid;gap:6px;font-weight:650;margin:0 0 16px}
+.login-page input{min-width:0;width:100%;font:inherit;border:1px solid #cdd2dc;border-radius:8px;padding:12px;background:white;color:#151a23}
+.login-page button{width:100%;border:0;border-radius:8px;background:#c40e27;color:white;font:700 15px system-ui;padding:14px;cursor:pointer}
+.login-page input:focus,.login-page button:focus-visible{outline:2px solid #c40e27;outline-offset:2px}
+.login-page .err{color:#b10c25;font-size:13px;margin:0 0 12px}.login-page [hidden]{display:none!important}
+.login-page .demo{margin:20px 0 0;padding-top:15px;border-top:1px solid #e1e4eb;color:#626c7b;font-size:12px}.login-page .demo b{color:#151a23;font-size:14px}.login-page .demo p{margin:4px 0 10px}.login-page .demo small{display:block;font-size:11px;margin-top:12px}
+.login-page .quick-login{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.login-page .quick-login button{padding:10px 4px;min-height:42px;font-size:12px;background:#222b3b;border:1px solid #364153}.login-page .quick-login button:hover{background:#c40e27;border-color:#c40e27}
+.login-page .foot{text-align:center;color:#e3e7ed;font-size:12px;margin-top:18px;text-shadow:0 1px 5px #000}
+@media(max-width:700px){.login-page{padding:16px}.login-page .card{padding:22px}.login-page .brand{margin-bottom:16px}.login-page input{font-size:16px;min-height:46px}.login-page button{min-height:46px}}
+@media(max-width:380px){.login-page .card{padding:20px}.login-page .quick-login{gap:4px}.login-page .quick-login button{font-size:11px}}
+@media(max-height:600px){.login-page{justify-content:flex-start}}
 
-@media (max-width:700px){body.login-page{padding:16px}.login-page .card{padding:22px}.login-page .brand{margin-bottom:16px}.login-page input{font-size:16px;min-height:46px}.login-page button{min-height:46px}}
-@media (max-height:600px){body.login-page{justify-content:flex-start}}
+.login-page .demo{display:block;text-align:left}.login-page .demo .quick-login{width:100%}.login-page input{font-weight:400}

@@ -5,6 +5,13 @@
     const error = document.querySelector<HTMLElement>('#error')!;
     const destinos: Record<Rol, string> = { alumno: 'index.html', profesor: 'pages/profesor.html', admin: 'pages/admin.html' };
     sessionStorage.removeItem('paddock-rol');
+    function entrar(rol: Rol) {
+        sessionStorage.setItem('paddock-rol', rol);
+        location.href = new URL(destinos[rol], document.baseURI).href;
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-role]').forEach(b => {
+        b.addEventListener('click', () => entrar(b.dataset.role as Rol));
+    });
     form.addEventListener('submit', (e: SubmitEvent) => {
         e.preventDefault();
         const rol = usuario.value.trim().toLowerCase();
@@ -12,7 +19,6 @@
             error.hidden = false;
             return;
         }
-        sessionStorage.setItem('paddock-rol', rol);
-        location.href = new URL(destinos[rol as Rol], document.baseURI).href;
+        entrar(rol as Rol);
     });
 })();

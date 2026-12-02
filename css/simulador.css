@@ -1,0 +1,194 @@
+.simulador #main button,.simulador #main input,.simulador #main select,.simulador #main textarea{font:inherit}
+.simulador #main h1,.simulador #main h2,.simulador #main h3{margin:0}
+.simulador #main .sc{font-family:"Saira Condensed",sans-serif}
+.simulador #main .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.simulador #main .btn:focus-visible,.simulador #main select:focus-visible,.simulador #main input:focus-visible,.simulador #main textarea:focus-visible,.simulador #main a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.simulador #main .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font:700 18px "Saira Condensed",sans-serif;letter-spacing:1px}
+.simulador #main .btn.live{background:var(--red);border-color:var(--red);color:#fff;font:700 18px "Saira Condensed",sans-serif;letter-spacing:1px}
+.simulador #main .btn[disabled]{background:#CBD2DB;border-color:#CBD2DB;color:#4A5768;cursor:not-allowed}
+.simulador #main .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.simulador #main .card h2{font-size:16px;margin-bottom:10px}
+.simulador #main .hero{background:#0B1626;color:#fff;border-radius:14px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.simulador #main .hero .k{font-size:12px;font-weight:600;letter-spacing:1.4px;color:var(--amb)}
+.simulador #main .hero h1{font:800 clamp(24px,3vw,34px)/1.05 "Saira Condensed",sans-serif;text-wrap:balance}
+.simulador #main .hero .s{font-size:14px;color:#C9D2DD}
+.simulador #main .clock{border:1px solid #2B3A50;border-radius:10px;padding:10px 16px}
+.simulador #main .clock span{display:block;font-size:12px;color:#C9D2DD}
+.simulador #main .clock b{font:700 26px "Saira Condensed",sans-serif}
+.simulador #main .pill{padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.simulador #main .pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.simulador #main .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.simulador #main .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.simulador #main .tile span{font-size:13px;font-weight:600;color:var(--mut)}
+.simulador #main .tile b{font:700 30px/1 "Saira Condensed",sans-serif}
+.simulador #main .tile small{font-size:13px;color:var(--mut)}
+.simulador #main .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 26px}
+.simulador #main .bar{display:flex;flex-direction:column;gap:5px;padding:6px 8px;border-radius:10px;color:var(--ink);text-decoration:none}
+.simulador #main .bar.key{background:#FFF7E6;outline:2px solid var(--amb)}
+.simulador #main .bar .r{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.simulador #main .bar .t{height:10px;border-radius:5px;background:#E8ECF1;overflow:hidden}
+.simulador #main .bar .t i{display:block;height:100%;border-radius:5px}
+.simulador #main .tag{font-size:11px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap}
+.simulador #main .row2{display:flex;flex-wrap:wrap;gap:18px}
+.simulador #main .row2>*{flex:1 1 360px}
+.simulador #main .notis{max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px}
+.simulador #main .noti{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:#F3F5F8}
+.simulador #main .noti div{flex:1}
+.simulador #main .noti b{display:block;font-size:14px}
+.simulador #main .noti small{color:var(--mut);font-size:13px}
+.simulador #main .decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.simulador #main .dec{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid #E8ECF1;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.simulador #main .dec .st{margin-left:auto;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.simulador #main .banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 18px;border-radius:12px;background:#FEF2F2;border:2px solid var(--red);color:#7F1D1D}
+.simulador #main .banner div{flex:1 1 300px}
+.simulador #main .note{font-size:13px;color:var(--mut)}
+.simulador #main label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.simulador #main label.f input,.simulador #main label.f select,.simulador #main label.f textarea{font-weight:400;min-height:44px;border:1px solid #C5CDD8;border-radius:8px;padding:8px 10px;background:#fff;font-size:16px}
+.simulador #main label.c{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
+.simulador #main label.c input{width:20px;height:20px}
+.simulador #main .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.simulador #main table{border-collapse:collapse;width:100%;font-size:14px}
+.simulador #main th,.simulador #main td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+.simulador #main th{font-size:12px;color:var(--mut);font-weight:600}
+.simulador #main td.n,.simulador #main th.n{text-align:right;white-space:nowrap}
+.simulador #main td input{width:76px;min-height:36px;border:1px solid #C5CDD8;border-radius:6px;padding:4px 6px;font-size:15px;text-align:right}
+.simulador #main .scroll{overflow-x:auto}
+.simulador #main .tabs{display:flex;flex-wrap:wrap;gap:8px}
+.simulador #main .tabs button{min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 14px;cursor:pointer;font-weight:600}
+.simulador #main .tabs button.on{background:#0B1626;color:#fff;border-color:#0B1626}
+.simulador #main .ok{color:var(--grn)}
+.simulador #main .bad{color:var(--red)}
+.simulador .modal{position:fixed;inset:0;background:rgba(11,22,38,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.simulador .modal>div{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.simulador #main .box{padding:10px 12px;border-radius:10px;font-size:14px}
+.simulador #main .race{background:#0B1626;color:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.simulador #main .race .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.simulador #main .race .prog{height:12px;border-radius:6px;background:#1E2D44;overflow:hidden}
+.simulador #main .race .prog i{display:block;height:100%;background:var(--amb)}
+.simulador #main .race .cols{display:flex;flex-wrap:wrap;gap:14px}
+.simulador #main .race .cols>*{flex:1 1 320px;background:#132238;border-radius:10px;padding:12px}
+.simulador #main .race table td,.simulador #main .race table th{border-color:#2B3A50;color:#E6EBF1}
+.simulador #main .race tr.me td{background:#3A2A0E;color:#FFE7B8;font-weight:700}
+.simulador #main .feed{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.simulador #main .feed p{margin:0;padding:8px 10px;border-radius:8px;background:#1E2D44;font-size:14px}
+.simulador #main .feed p.mine{background:#3A2A0E;color:#FFE7B8}
+.simulador #main .sky{height:8px;border-radius:4px}
+.simulador #main [hidden]{display:none!important}
+.simulador #main .card,.simulador #main .hero,.simulador #main .grid{position:relative}
+.simulador #main .gb{position:absolute;top:-12px;left:-12px;z-index:5;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:3px solid #fff;background:#C026D3;color:#fff;font:800 17px/26px "Saira Condensed",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(11,22,38,.35)}
+.simulador #main .warn{color:#B45309}
+.simulador #main .igrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+.simulador #main .icards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.simulador #main .icard{position:relative;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:11px;align-items:flex-start;min-height:78px;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.simulador #main .icard:hover{border-color:#94A3B8;box-shadow:0 2px 8px rgba(11,22,38,.08)}
+.simulador #main .icard.on{border-color:#0B1626;box-shadow:0 0 0 2px #0B1626 inset;background:#F8FAFC}
+.simulador #main .icard .ic{flex:0 0 40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.simulador #main .icard b{display:block;font-size:16px}
+.simulador #main .icard small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:2px}
+.simulador #main .icard .nw{position:absolute;top:-9px;right:10px;box-shadow:0 0 0 2px #fff;background:#B45309;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.simulador #main .isub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding:5px;background:#F1F4F8;border-radius:10px}
+.simulador #main .isub .itab{border:0;background:transparent;min-height:38px}
+.simulador #main .isub .itab.on{background:#fff;color:#0B1626;box-shadow:0 1px 3px rgba(11,22,38,.15)}
+.simulador #main .isub .itab .nd{width:7px;height:7px;border-radius:50%;background:#B45309;display:inline-block}
+@media(max-width:900px){.simulador #main .icards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.simulador #main .icard small{display:none}
+.simulador #main .icard{min-height:60px;align-items:center}
+.simulador #main .isub{display:grid;grid-template-columns:1fr 1fr}
+.simulador #main .isub .itab{font-size:13.5px;padding:4px 8px;justify-content:flex-start;text-align:left}}
+.simulador #main .gh{font-size:13px;font-weight:700;color:var(--mut);min-width:150px}
+.simulador #main .itab{min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.simulador #main .itab.on{background:#0B1626;color:#fff;border-color:#0B1626}
+.simulador #main .gl{display:inline-block;width:22px;height:22px;border-radius:50%;background:#C026D3;color:#fff;font:800 13px/22px "Saira Condensed",sans-serif;text-align:center}
+.simulador #main .cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.simulador #main .cr{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.simulador #main .cr b{font:800 22px "Saira Condensed",sans-serif}
+.simulador #main .cr small{color:var(--mut)}
+.simulador #main .cr.actual{background:#FFF7E6;border-color:#F5A623}
+.simulador #main .cr.pasada{background:#F3F5F8}
+.simulador #main .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px 26px}
+.simulador #main td.cta{color:#64748B;font-size:12px;white-space:nowrap}
+.simulador #main .stage{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.simulador #main .stage canvas{display:block;width:100%;height:auto;aspect-ratio:2/1}
+.simulador #main .radio{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;max-width:min(560px,86%);background:rgba(11,22,38,.88);border:2px solid #F5A623;border-radius:12px;padding:10px 14px;color:#fff}
+.simulador #main .radio.com{border-color:#60A5FA}
+.simulador #main .radio .rh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.2px;color:#F5A623}
+.simulador #main .radio.com .rh{color:#93C5FD}
+.simulador #main .radio p{margin:4px 0 0;font-size:clamp(14px,1.6vw,18px);font-weight:600}
+.simulador #main .flash{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);font:800 clamp(26px,5vw,64px) "Saira Condensed",sans-serif;color:#F5A623;text-shadow:0 3px 0 #0B1626,0 0 24px rgba(0,0,0,.6);letter-spacing:2px;white-space:nowrap;animation:pop .5s ease-out}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.simulador #main .camsw{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.simulador #main #hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.simulador #main .camsw .btn.on{background:#F5A623;color:#0B1626;border-color:#F5A623}
+.simulador #main .camsw .btn{background:rgba(255,255,255,.92);min-height:38px}
+.simulador #main .trk{align-self:flex-start;position:relative;border-radius:10px;overflow:hidden;padding:0!important;background:#0B1626}
+.simulador #main .trk svg{display:block;width:100%;height:auto}
+.simulador #main .rain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,rgba(255,255,255,.0) 0 8px,rgba(200,220,255,.35) 8px 9px);background-size:40px 40px;animation:rn .4s linear infinite}
+@keyframes rn{to{background-position:-20px 40px}}
+.simulador #main .lights{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#111;padding:10px 14px;border-radius:10px}
+.simulador #main .lights i{width:26px;height:26px;border-radius:50%;background:#3f3f46}
+.simulador #main .lights i.on{background:#ef4444;box-shadow:0 0 14px #ef4444}
+.simulador #main .pitflag{position:absolute;bottom:12px;left:12px;background:#F5A623;color:#0B1626;font:800 18px "Saira Condensed",sans-serif;letter-spacing:1px;padding:6px 12px;border-radius:8px;animation:bl .8s ease-in-out infinite alternate}
+@keyframes bl{to{opacity:.55}}
+.simulador #main .wave{display:inline-flex;gap:3px;align-items:flex-end;height:18px}
+.simulador #main .wave i{width:4px;height:4px;background:#F5A623;border-radius:2px}
+.simulador #main .wave.on i{animation:wv .5s ease-in-out infinite alternate}
+.simulador #main .wave.on i:nth-child(2){animation-delay:.1s}
+.simulador #main .wave.on i:nth-child(3){animation-delay:.2s}
+.simulador #main .wave.on i:nth-child(4){animation-delay:.3s}
+.simulador #main .wave.on i:nth-child(5){animation-delay:.15s}
+@keyframes wv{to{height:18px}}
+.simulador #main .feed p.com{background:#1D3557;color:#BFDBFE}
+.simulador #main .podium{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.simulador #main .pod{display:flex;gap:8px;align-items:flex-end;flex:1 1 320px}
+.simulador #main .pstep{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}
+.simulador #main .pstep span{width:100%;display:flex;align-items:center;justify-content:center;font:800 28px "Saira Condensed",sans-serif;color:#0B1626;border-radius:8px 8px 0 0}
+.simulador #main .p1 span{height:110px;background:#F5A623}
+.simulador #main .p2 span{height:80px;background:#CBD5E1}
+.simulador #main .p3 span{height:60px;background:#D97706}
+@media(max-width:600px){}
+@media(prefers-reduced-motion:reduce){}
+/* Integración con el tema propio de E-SIMULA. */
+.simulador{--card:#fff;--mut:#626c7b;--acc:#c40e27;--amb:#f5a623;--red:#b91c1c;--grn:#15803d;overflow-x:clip}
+.simulador #main{display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;padding:0;max-width:100%}
+.simulador .bar .in{height:auto;min-height:var(--header);flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.simulador .header-right{gap:9px;min-width:0;flex-wrap:wrap}
+.simulador .sim-team{color:white;min-width:0;flex:1;max-width:290px}
+.simulador .sim-team b{display:block;font-size:14px;overflow-wrap:anywhere}.simulador .sim-team small{font-size:11px;color:#c1c5d0}
+.simulador #who{max-width:185px;min-height:36px;border:1px solid #ffffff30;background:#222b3b;color:white;border-radius:8px;padding:5px;font:inherit;font-size:12px}
+.simulador #hAct .btn{min-height:40px;padding:8px 12px;font:650 13px system-ui;border:1px solid #ffffff35;border-radius:8px;color:white;background:#323d4d}
+.simulador #hAct .pri,.simulador #hAct .live{background:#c40e27;border-color:#c40e27}
+.simulador .side-nav a.on{background:linear-gradient(100deg,#d2112c,#b70820);color:white;font-weight:700}
+.simulador .side-nav a.off{opacity:.63}.simulador .side-nav a em{font-style:normal;width:24px;flex:none;color:#b9c4d2;text-align:center}.simulador .side-nav a.on em{color:white}.simulador .side-nav a .dot{margin-left:auto;background:#ff7280;border-radius:50%;width:7px;height:7px;flex:none}
+.simulador #main .hero{margin:0;min-height:258px;background:linear-gradient(90deg,#07101ded,#07101d75 50%,#07101d25),url('../assets/circuito-nocturno.webp') center 55%/cover;color:#fff;box-shadow:none;padding:26px;gap:16px;align-items:center;text-shadow:0 1px 5px #000;isolation:isolate}
+.simulador #main .hero:before{display:none}.simulador #main .hero h1{font:800 clamp(25px,3vw,36px)/1.1 system-ui;letter-spacing:-.7px;margin:8px 0}.simulador #main .hero .k{color:#ffacb4}.simulador #main .hero .clock{background:#0b1524cf;color:#fff}.simulador #main .hero .pill{text-shadow:none}
+.simulador #main .card{padding:18px;border:1px solid #e0e3e9;border-radius:12px;background:white;box-shadow:0 2px 5px #121a2810;min-width:0;margin:0}
+.simulador #main .card h2{font:750 17px/1.3 system-ui;letter-spacing:-.2px;margin:0 0 12px}
+.simulador #main .sc,.simulador #main .tile b,.simulador #main .clock b{font-family:system-ui,sans-serif}
+.simulador #main .btn,.simulador .modal .btn{font:650 14px/1.25 system-ui;border:1px solid #dfe3eb;background:white;color:#151a23;border-radius:8px;padding:10px 13px;min-height:40px;cursor:pointer;white-space:normal}
+.simulador #main .btn.pri,.simulador #main .btn.live,.simulador .modal .btn.pri{background:#c40e27;border-color:#c40e27;color:white;font:650 14px system-ui}.simulador #main .btn:disabled,.simulador .modal .btn:disabled{opacity:.5;cursor:default}
+.simulador #main .tile{border:1px solid #e0e3e9;box-shadow:0 2px 5px #121a2810;border-radius:12px;min-width:0;overflow-wrap:anywhere}.simulador #main .tile:hover{border-color:#c40e27}.simulador #main .tile b{font-size:clamp(20px,2.1vw,25px);letter-spacing:-.4px}
+.simulador #main .icard.on,.simulador #main .itab.on{border-color:#c40e27;box-shadow:inset 0 0 0 1px #c40e27;background:#fff5f6;color:#151a23}.simulador #main .gl{background:#c40e27}
+.simulador #main .race .btn{color:#151a23}.simulador #main .race th{color:#cad2df}.simulador #main .race td{color:white}.simulador #main .race .cols>div{min-width:0;overflow-x:auto}
+.simulador #main table{width:100%;border-collapse:collapse}.simulador #main td,.simulador #main th{overflow-wrap:anywhere}.simulador #main .scroll{max-width:100%;overflow-x:auto}.simulador #main .form input,.simulador #main .form select,.simulador #main .form textarea{max-width:100%;min-width:0}.simulador #main .charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.simulador .modal{z-index:100}.simulador .modal .box{padding:12px;border-radius:8px}.simulador #main .sim-quick{display:flex;gap:10px;flex-wrap:wrap}.simulador #main .sim-quick button{flex:1 1 200px}.simulador #main .noti button{margin-left:auto}.simulador #main .noti.is-read{opacity:.65}.simulador #main .card>table{display:block;overflow:auto;max-width:100%}
+@media(min-width:701px){.menu-collapsed .simulador .side-nav a em{display:block}.menu-collapsed .simulador .side-nav a span{display:none}.menu-collapsed .simulador .side-nav a{min-height:42px}.menu-collapsed .simulador .side-nav a:not(:has(em)){font-size:0}.menu-collapsed .simulador .side-nav a:not(:has(em)):before{content:'↗';font-size:20px}}
+@media(max-width:700px){.simulador{--header:118px}.simulador .bar .in{padding:8px 12px;gap:5px}.simulador .sim-team{display:none}.simulador .header-right{width:100%;justify-content:space-between}.simulador .header-right .usr{display:none}.simulador #who{max-width:155px}.simulador #main .hero{min-height:280px;padding:20px;align-items:start;background-position:70% center}.simulador #main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.simulador #main .row2,.simulador #main .bars,.simulador #main .decs,.simulador #main .form,.simulador #main .race .cols{grid-template-columns:minmax(0,1fr)}.simulador #main .card{padding:14px}.simulador #main .tile{padding:12px}.simulador #main .form input,.simulador #main .form select,.simulador #main .form textarea{font-size:16px}.simulador #main .camsw{width:100%;top:5px}.simulador #main .camsw .btn{font-size:10px;padding:4px 6px;min-height:28px}.simulador #main .radio{padding:5px 8px;max-width:90%}.simulador #main .radio p{font-size:11px}.simulador #main .race{padding:10px}.simulador #main .tile b{font-size:20px}.simulador #main .noti{flex-wrap:wrap}.simulador #main .icard{min-width:0;padding:9px}.simulador #main .icard b{font-size:14px}}
+
+.simulador #main .bars .bar{position:static;background:white;box-shadow:none;border:0;z-index:auto;backdrop-filter:none}.simulador #main .bars .bar.key{background:#fff7e6}.simulador #main .bars .bar::after{display:none}.simulador #main .row2>*{min-width:0}.simulador #main .sim-staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.simulador #main .sim-staff-grid>div{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line);border-radius:8px}.simulador #main .sim-staff-grid img{object-fit:cover;border-radius:50%}.simulador #main .race .cols{min-width:0}.simulador #main .race .stage{min-height:110px}.simulador #main .note{overflow-wrap:anywhere}
+
+.simulador #main .sim-fallback{position:absolute;top:3%;left:50%;transform:translateX(-50%);background:#101925d9;color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;white-space:nowrap;pointer-events:none}.simulador #main .scroll table{min-width:540px}.simulador #main .scroll td,.simulador #main .scroll th{overflow-wrap:normal;word-break:normal}.simulador #main .scroll td:not(.n){min-width:105px}.simulador #main .scroll td.cta,.simulador #main .scroll th:first-child{min-width:56px}.simulador #main .card>table{display:table;overflow:visible}.simulador #main .card:has(>table){overflow-x:auto}.simulador #main .tabs button.on{background:#c40e27;border-color:#c40e27}.simulador #main .hero .clock{max-width:100%;overflow-wrap:anywhere}.simulador #main .bars .bar .r{background:none;border:0;padding:0}.simulador #main .row2>.card{flex-basis:0;min-width:0}.simulador #main .row2>.card:first-child{flex-grow:1.35}.simulador #main .row2>.card:last-child{flex-grow:1}@media(max-width:700px){.simulador #main .row2>.card{flex:1 1 100%}.simulador #main .card>table{min-width:480px}.simulador #main .hero .clock b{font-size:19px}.simulador #main .hero .clock{flex:1 1 100%}.simulador #main .sim-fallback{font-size:8px;top:5%;padding:4px 7px}}
+
+/* Cabecera y menú anclados al viewport; el contenido es la única zona que se desplaza. */
+html:has(body.simulador){padding:0;scroll-padding-top:var(--sim-header-height,82px)}
+body.simulador>header.bar{position:fixed;inset:0 0 auto;z-index:40;width:100%;background:#171e2a}
+body.simulador>.wrap{padding-top:calc(var(--sim-header-height,var(--header)) + 24px);min-height:100dvh;overflow:clip}
+body.simulador .side-nav{position:fixed;top:var(--sim-header-height,var(--header));bottom:0;left:0;overflow-y:auto;overscroll-behavior:contain;background-color:#171e2a;z-index:35}
+body.simulador .side-nav>a{flex-shrink:0}
+body.simulador .side-nav>small,body.simulador .sidebar-bottom{flex-shrink:0}
+body.simulador .menu-backdrop{inset:var(--sim-header-height,var(--header)) 0 0;z-index:34}
+.simulador #demo-role{min-height:36px;max-width:145px;border:1px solid #ffffff44;background:#273345;color:white;border-radius:8px;padding:5px 8px;font:600 12px system-ui;cursor:pointer}
+.simulador #who{max-width:185px;min-width:0}
+.simulador #main{min-width:0}
+@media(max-width:700px){body.simulador>.wrap{padding-top:calc(var(--sim-header-height,var(--header)) + 14px)}.simulador .header-right{justify-content:flex-start;gap:5px;flex-wrap:wrap;width:100%}.simulador #demo-role,.simulador #who{max-width:calc(50% - 5px);flex:1 1 105px}.simulador #hAct{flex:0 1 auto}.simulador .client-help,.simulador .client-bell{font-size:11px;padding:6px 8px}.simulador #hAct .btn{font-size:11px;min-height:34px;padding:5px 8px}}
+
+.simulador .modal{z-index:60}
