@@ -1,0 +1,346 @@
+/* Información (bloque 1) · diseño juvenil: portada con foto de circuito, números grandes,
+   tarjetas con fotos, carreras con logo y meteo, ratios con medidor y calendario tipo pista.
+   Solo estilos: el contenido y las funciones son los del bloque 1 del cliente. */
+#main .inf{--red:#e10600;--navy:#0a1424;--ink:#0b1626;--mut:#5b6678;--line:#e4e8f0;--okc:#15803d;--okb:#e3f6ea;--badc:#c81e1e;--badb:#fde8e8;--amb:#f5a623;display:grid;gap:18px;min-width:0}
+#main .inf *{min-width:0}
+#main .inf .inf-i{flex:none;vertical-align:middle}
+#main .inf .gb{position:absolute;top:8px;right:8px;z-index:3}
+
+/* ---------- portada ---------- */
+#main .inf-hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:30px 28px 22px;display:grid;gap:18px;background:linear-gradient(100deg,rgba(6,12,24,.95) 0%,rgba(6,12,24,.78) 52%,rgba(6,12,24,.35) 100%),url(../assets/circuito-nocturno.webp) 72% 58%/cover;box-shadow:0 16px 36px rgba(6,12,24,.3)}
+#main .inf-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#fff 0 25%,#0a1424 0 50%) 0 0/20px 20px;opacity:.92}
+#main .inf-hero::after{content:"";position:absolute;right:-60px;bottom:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(225,6,0,.38),transparent 68%);pointer-events:none}
+#main .inf-top{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-end}
+#main .inf-kicker{display:inline-block;font:700 12.5px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#ffb3b0}
+#main .inf-ttl h1{font:800 italic clamp(40px,6vw,64px)/.95 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 8px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.45)}
+#main .inf-ttl p{margin:0;color:#cbd5e1;font-size:15px}
+#main .inf-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+#main .inf-sel{display:grid;gap:6px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#cbd5e1}
+#main .inf-sel select{min-height:46px;min-width:210px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font:700 16px "Bricolage Grotesque",system-ui,sans-serif;padding:0 12px;backdrop-filter:blur(6px)}
+#main .inf-sel select option{color:#0b1626}
+#main .inf-btns{display:flex;flex-wrap:wrap;gap:8px}
+#main .inf-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font:700 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);transition:transform .15s,background .15s}
+#main .inf-btn:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+#main .inf-btn.dark{background:var(--navy);border-color:var(--navy);color:#fff;margin-top:6px}
+#main .inf-btn.dark:hover{background:#16233a}
+#main .inf-opts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+#main .inf-sw{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#e2e8f0;cursor:pointer}
+#main .inf-sw input{position:absolute;opacity:0;width:1px;height:1px}
+#main .inf-sw i{width:40px;height:23px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;transition:background .2s;flex:none}
+#main .inf-sw i::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+#main .inf-sw input:checked+i{background:var(--red)}
+#main .inf-sw input:checked+i::after{transform:translateX(17px)}
+#main .inf-sw input:focus-visible+i{outline:3px solid #fff;outline-offset:2px}
+#main .inf-msg{font-size:13px;color:#fde68a}
+
+/* línea de las 12 rondas */
+#main .inf-track{position:relative;z-index:1;list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+#main .inf-track::before{content:"";position:absolute;left:3%;right:3%;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 8px,transparent 8px 14px)}
+#main .inf-st{position:relative;display:grid;place-items:center;margin:0 auto;width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:#101b2e;color:#94a3b8;font:800 15px "Saira Condensed",sans-serif;cursor:default;padding:0}
+#main .inf-st b{font-weight:800}
+#main .inf-st.pub{background:#fff;color:var(--navy);border-color:#fff;cursor:pointer;transition:transform .15s}
+#main .inf-st.pub:hover{transform:scale(1.12)}
+#main .inf-st.sel{background:var(--red);border-color:#fff;color:#fff;box-shadow:0 0 0 4px rgba(225,6,0,.4)}
+#main .inf-st.now:not(.sel){border-color:var(--amb);color:#fff;animation:infPulse 1.8s infinite}
+#main .inf-st.is-race .inf-i{position:absolute;right:-5px;top:-7px;width:17px;height:17px;padding:3px;border-radius:50%;background:var(--amb);color:#1b1305}
+@keyframes infPulse{0%{box-shadow:0 0 0 0 rgba(245,166,35,.6)}70%{box-shadow:0 0 0 9px rgba(245,166,35,0)}100%{box-shadow:0 0 0 0 rgba(245,166,35,0)}}
+@media(prefers-reduced-motion:reduce){#main .inf-st.now:not(.sel){animation:none}#main .inf-btn,#main .inf-st.pub{transition:none}}
+
+/* ---------- números grandes ---------- */
+#main .inf-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#main .inf-kpi{position:relative;overflow:hidden;background:#fff;border-radius:18px;padding:16px 16px 14px;display:grid;gap:2px;box-shadow:0 1px 0 rgba(11,22,38,.05),0 10px 26px rgba(11,22,38,.08)}
+#main .inf-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--navy)}
+#main .inf-kpi.ok::before{background:#16a34a}#main .inf-kpi.bad::before{background:var(--red)}
+#main .inf-kpi .ic{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#eef2f8;color:var(--navy)}
+#main .inf-kpi.ok .ic{background:var(--okb);color:var(--okc)}#main .inf-kpi.bad .ic{background:var(--badb);color:var(--badc)}
+#main .inf-kpi>small:first-of-type{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);padding-right:44px}
+#main .inf-kpi>b{font:800 clamp(28px,3.4vw,38px)/1.05 "Saira Condensed",sans-serif;color:var(--ink);margin-top:6px;overflow-wrap:anywhere}
+#main .inf-kpi.bad>b{color:var(--badc)}#main .inf-kpi.ok>b{color:var(--okc)}
+#main .inf-kpi>b em{font:600 15px "Bricolage Grotesque",system-ui,sans-serif;font-style:normal;color:var(--mut);margin-left:6px}
+#main .inf-kpi>small:last-child:not(:first-of-type){font-size:13px;color:var(--mut)}
+#main .inf-d{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;padding:2px 8px 2px 5px;border-radius:99px;width:fit-content}
+#main .inf-d.up{background:var(--okb);color:var(--okc)}#main .inf-d.dn{background:var(--badb);color:var(--badc)}#main .inf-d.eq{background:#eef2f8;color:var(--mut);padding-left:8px}
+
+/* ---------- apartados con foto ---------- */
+#main .inf-nav{position:relative;display:grid;gap:12px}
+#main .inf-gcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#main .inf-gc{position:relative;overflow:hidden;text-align:left;border:0;border-radius:18px;min-height:124px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;cursor:pointer;background:linear-gradient(180deg,rgba(6,12,24,.1) 0%,rgba(6,12,24,.86) 100%),var(--im) center/cover;filter:saturate(.7) brightness(.92);transition:transform .18s,filter .18s,box-shadow .18s;box-shadow:0 8px 20px rgba(11,22,38,.14)}
+#main .inf-gc.g-ronda{--im:url(../assets/circuito-nocturno.webp);background-position:15% 60%}
+#main .inf-gc.g-carrera{--im:url(../assets/gt.webp);background-position:50% 40%}
+#main .inf-gc.g-cuentas{--im:url(../assets/pista.webp);background-position:50% 30%}
+#main .inf-gc.g-analisis{--im:url(../assets/circuito-nocturno.webp);background-position:88% 60%}
+#main .inf-gc:hover{transform:translateY(-3px);filter:none}
+#main .inf-gc.on{filter:none;transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red),0 14px 28px rgba(225,6,0,.25)}
+#main .inf-gi{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+#main .inf-gc.on .inf-gi{background:var(--red)}
+#main .inf-gt b{display:block;font:800 22px/1.05 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px}
+#main .inf-gt small{display:block;font-size:12.5px;line-height:1.3;color:#dbe3ee;margin-top:4px}
+#main .inf-new{position:absolute;left:12px;top:12px;background:var(--amb);color:#1b1305;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:3px 9px}
+#main .inf-tabs{display:flex;flex-wrap:wrap;gap:8px}
+#main .inf-tab{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 15.5px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(11,22,38,.05);transition:background .15s,transform .15s}
+#main .inf-tab:hover{transform:translateY(-1px);border-color:#94a3b8}
+#main .inf-tab.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(10,20,36,.3)}
+#main .inf-tab .gl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#eef2f8;color:var(--navy);font:800 13px "Saira Condensed",sans-serif}
+#main .inf-tab.on .gl{background:var(--red);color:#fff}
+#main .inf-tab .nd{width:8px;height:8px;border-radius:50%;background:var(--amb)}
+
+/* ---------- panel de contenido ---------- */
+#main .inf-panel{position:relative;background:#fff;border-radius:22px;padding:24px 24px 22px;box-shadow:0 1px 0 rgba(11,22,38,.05),0 14px 34px rgba(11,22,38,.08)}
+#main .inf-panel>h2{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 18px;font:800 26px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px;color:var(--ink)}
+#main .inf-panel>h2 small{font:500 14px "Bricolage Grotesque",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--mut)}
+#main .inf-letter{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 8px;background:var(--red);color:#fff;border-radius:10px;transform:skewX(-8deg);box-shadow:3px 3px 0 var(--navy);font:800 22px "Saira Condensed",sans-serif;font-style:italic}
+#main .inf .inf-h{font:800 18px/1.2 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:20px 0 10px;color:var(--ink)}
+#main .inf .inf-box>.inf-h:first-child{margin-top:0}
+#main .inf-lead{font-size:16px;line-height:1.55;color:#243247;margin:16px 0}
+#main .inf-panel .note{color:var(--mut);font-size:13.5px}
+#main .inf-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:34px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mut)}
+#main .inf-empty p{margin:0;max-width:46ch}
+
+/* tablas contables */
+#main .inf-panel .scroll,#main .inf-panel>table{border-radius:14px}
+#main .inf-panel table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+#main .inf-panel th{position:sticky;top:0;background:#f3f5fa;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;text-align:left;padding:11px 12px;border-bottom:2px solid var(--line)}
+#main .inf-panel th.n,#main .inf-panel td.n{text-align:right;font-variant-numeric:tabular-nums}
+#main .inf-panel td{padding:10px 12px;border-bottom:1px solid #eef1f6;vertical-align:top}
+#main .inf-panel tbody tr:hover td{background:#fafbfe}
+#main .inf-panel td.cta{color:#7a8699;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+#main .inf-panel tr[style*="font-weight:700"] td,#main .inf-panel tr[style*="font-weight:700"] th{background:#eef2fa!important;color:var(--ink);border-bottom-color:#d9e0ee}
+#main .inf-panel tr[style*="font-weight:700"] td:first-child{box-shadow:inset 4px 0 0 var(--navy)}
+#main .inf-panel .ok{color:var(--okc)}#main .inf-panel .bad{color:var(--badc)}
+#main .inf-panel td.ok,#main .inf-panel td.bad{font-weight:700}
+#main .inf-panel p.note.ok{background:var(--okb);padding:10px 14px;border-radius:12px;font-weight:600}
+#main .inf-panel p.note.bad{background:var(--badb);padding:10px 14px;border-radius:12px;font-weight:600}
+#main .inf-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+#main .inf-sc{border-radius:14px;padding:12px 14px;background:#f3f5fa;display:grid;gap:2px}
+#main .inf-sc small{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+#main .inf-sc b{font:800 26px/1.1 "Saira Condensed",sans-serif;color:var(--ink)}
+#main .inf-sc.ok{background:var(--okb)}#main .inf-sc.ok b{color:var(--okc)}
+#main .inf-sc.bad{background:var(--badb)}#main .inf-sc.bad b{color:var(--badc)}
+
+/* A · resumen */
+#main .inf-a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#main .inf-now{grid-column:1/-1;position:relative;overflow:hidden;border-radius:18px;padding:22px;color:#fff;background:linear-gradient(95deg,rgba(6,12,24,.94),rgba(6,12,24,.6)),url(../assets/circuito-nocturno.webp) 70% 55%/cover}
+#main .inf-pill{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:4px 12px;font:700 12.5px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+#main .inf-now h3{font:800 italic clamp(28px,4vw,40px)/1 "Saira Condensed",sans-serif;text-transform:uppercase;margin:12px 0 6px}
+#main .inf-now p{margin:0;font-size:16px;color:#e2e8f0}
+#main .inf-now small{display:block;margin-top:8px;color:#9fb0c6;font-size:13px}
+#main .inf-clock{border-radius:18px;padding:18px 20px;display:grid;gap:4px;align-content:center;background:#fff7e6;color:#7c4a03;border:2px solid #fde3b0}
+#main .inf-clock span{font-size:12.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+#main .inf-clock b{font:800 24px/1.15 "Saira Condensed",sans-serif;color:var(--ink)}
+#main .inf-clock.bad,#main .inf-clock.warn{background:var(--badb);border-color:#f9c0c0;color:#8a1515}
+#main .inf-a>.inf-box:last-child{grid-column:1/-1}
+#main .inf-box{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:#fff}
+#main .inf-box h3{margin-top:0}
+#main .inf-okline{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;color:var(--okc)}
+#main .inf-todo,#main .inf-chg,#main .inf-li{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#main .inf-todo a{display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:12px;padding:10px 12px;background:#fff4e0;color:#7c4a03;font-weight:700}
+#main .inf-todo a span{flex:1}#main .inf-todo a em{font-style:normal;font-size:13px;color:var(--red)}
+#main .inf-todo a:hover{background:#ffe9c2}
+#main .inf-chg{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#main .inf-chg li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f5f7fb;flex-wrap:wrap}
+#main .inf-chg li span:not(.inf-d){flex:1 1 90px;font-weight:700}
+#main .inf-chg li>.inf-i{color:var(--navy)}
+#main .inf-li li{display:flex;gap:10px;align-items:flex-start}#main .inf-li li>.inf-i{color:var(--red);margin-top:3px}
+
+/* B · respuestas */
+#main .inf-resp{display:grid;gap:10px}
+#main .inf-r{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:14px;padding:12px 14px;background:#fbfcfe}
+#main .inf-r p{margin:0}
+#main .inf-tag{background:var(--navy);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+
+/* C · informe de carrera */
+#main .inf-podio{position:relative;overflow:hidden;display:flex;gap:22px;align-items:center;flex-wrap:wrap;border-radius:20px;padding:20px 24px;color:#fff;background:linear-gradient(100deg,rgba(6,12,24,.95),rgba(6,12,24,.65)),url(../assets/circuito-nocturno.webp) 60% 55%/cover;margin-bottom:14px}
+#main .inf-podio .inf-logo{width:110px;height:110px;object-fit:cover;border-radius:16px;border:3px solid rgba(255,255,255,.85);background:#fff}
+#main .inf-big small{display:block;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffb3b0}
+#main .inf-big b{display:block;font:800 italic clamp(54px,9vw,88px)/1 "Saira Condensed",sans-serif;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#main .inf-big span{color:#cbd5e1;font-size:14.5px}
+#main .inf-podio.pos1 .inf-big b{color:#ffd54a}#main .inf-podio.pos2 .inf-big b{color:#e5e9f0}#main .inf-podio.pos3 .inf-big b{color:#f0a96a}
+#main .inf-podio.abn{background:linear-gradient(100deg,rgba(80,6,6,.94),rgba(40,6,6,.7)),url(../assets/circuito-nocturno.webp) 60% 55%/cover}
+#main .inf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#main .inf-stat{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;display:grid;gap:3px;align-content:start}
+#main .inf-stat.w2{grid-column:span 2}
+#main .inf-stat small{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+#main .inf-stat b{font:800 28px/1.1 "Saira Condensed",sans-serif;color:var(--ink)}#main .inf-stat b.sm{font-size:22px}
+#main .inf-stat span{font-size:13.5px;color:var(--mut)}#main .inf-stat span.ink{color:var(--ink);font-size:15px}
+#main .inf-tl{list-style:none;margin:0 0 12px;padding:0 0 0 8px;display:grid;gap:0;position:relative}
+#main .inf-tl::before{content:"";position:absolute;left:78px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+#main .inf-tl li{position:relative;display:grid;grid-template-columns:64px 1fr;gap:0 28px;padding:9px 0;align-items:start}
+#main .inf-tl li::before{content:"";position:absolute;left:71px;top:15px;width:15px;height:15px;border-radius:50%;background:#94a3b8;border:3px solid #fff;box-shadow:0 0 0 2px #cbd5e1}
+#main .inf-tl li.acierto::before{background:#16a34a;box-shadow:0 0 0 2px #86efac}
+#main .inf-tl li.fallo::before{background:var(--red);box-shadow:0 0 0 2px #fca5a5}
+#main .inf-tl time{font:800 18px "Saira Condensed",sans-serif;color:var(--ink);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+#main .inf-tl p{margin:0;font-weight:600}#main .inf-tl small{display:block;color:var(--mut);margin-top:2px;font-size:13.5px}
+#main .inf-tl small .ok,#main .inf-tl small .bad{font-weight:700}
+
+/* D · análisis */
+#main .inf-d3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#main .inf-col{border-radius:18px;padding:16px 18px;border:1px solid var(--line);background:#fbfcfe}
+#main .inf-col h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:800 19px "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
+#main .inf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#main .inf-col li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+#main .inf-col li>.inf-i{margin-top:3px}
+#main .inf-col.ok{background:var(--okb);border-color:#bfe8cd}#main .inf-col.ok h3,#main .inf-col.ok li>.inf-i{color:var(--okc)}
+#main .inf-col.bad{background:var(--badb);border-color:#f6c3c3}#main .inf-col.bad h3,#main .inf-col.bad li>.inf-i{color:var(--badc)}
+#main .inf-col.rec{background:#eaf0ff;border-color:#c7d6fb}#main .inf-col.rec h3,#main .inf-col.rec li>.inf-i{color:#2b46c9}
+#main .inf-col li.none{color:var(--mut)}#main .inf-col a{font-weight:700;color:var(--red);text-decoration:none;white-space:nowrap}
+
+/* E · próxima carrera */
+#main .inf-race{position:relative;overflow:hidden;border-radius:20px;padding:22px 24px;color:#fff;background:linear-gradient(100deg,rgba(6,12,24,.95),rgba(6,12,24,.58)),url(../assets/circuito-nocturno.webp) 40% 58%/cover;margin-bottom:14px}
+#main .inf-race-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#main .inf-race .inf-logo{width:112px;height:112px;object-fit:cover;border-radius:18px;border:3px solid rgba(255,255,255,.88);background:#fff;flex:none}
+#main .inf-race .inf-logo.ph{display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+#main .inf-race h3{font:800 italic clamp(28px,4vw,42px)/1 "Saira Condensed",sans-serif;text-transform:uppercase;margin:8px 0 10px}
+#main .inf-chips{display:flex;flex-wrap:wrap;gap:8px}
+#main .inf-chips span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:99px;padding:4px 12px;font-size:13.5px;font-weight:600}
+#main .inf-chips span.hot{background:var(--red);border-color:var(--red)}
+#main .inf-legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+#main .inf-leg{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+#main .inf-leg.now{border-color:var(--amb);background:#fff9ec;box-shadow:0 0 0 3px rgba(245,166,35,.25)}
+#main .inf-leg b{font:800 19px "Saira Condensed",sans-serif;text-transform:uppercase;display:block}
+#main .inf-leg small{display:block;color:var(--mut);font-size:13px}
+#main .inf-leg p{margin:4px 0 0;font-size:14.5px;font-weight:600}#main .inf-leg p.ex{font-weight:500;color:var(--mut);font-size:13.5px}
+#main .inf-wx{flex:none;width:50px;height:50px;border-radius:14px;display:grid;place-items:center}
+#main .inf-wx.w-sun{background:#fff1c9;color:#b45309}#main .inf-wx.w-moon{background:#e4e8fb;color:#2b3a8c}#main .inf-wx.w-rain{background:#dcebfb;color:#1d62b0}
+#main .inf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+
+/* F · calendario tipo pista */
+#main .inf-cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#main .inf-cr{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 12px;background:#fff}
+#main .inf-cr .n{position:absolute;right:12px;top:8px;font:800 italic 30px/1 "Saira Condensed",sans-serif;color:#d5dbe6}
+#main .inf-cr img,#main .inf-cr .ph{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#eef2f8;display:grid;place-items:center;color:var(--navy)}
+#main .inf-cr b{display:block;font-size:15px;line-height:1.2;padding-right:30px}
+#main .inf-cr small{display:block;color:var(--mut);font-size:12.5px}
+#main .inf-cr .st{grid-column:1/-1;margin-top:4px;font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+#main .inf-cr.pasada{background:#f6f8fb}#main .inf-cr.pasada .st{color:var(--okc)}
+#main .inf-cr.actual{background:#fff9ec;border-color:var(--amb);box-shadow:0 0 0 3px rgba(245,166,35,.28)}#main .inf-cr.actual .st{color:#b45309}
+#main .inf-cr.futura{border-style:dashed}
+#main .inf-cr.is-race{border-left:5px solid var(--red)}
+
+/* J · ratios */
+#main .inf-ratios{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+#main .inf-rt{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff;display:grid;gap:8px}
+#main .inf-rt header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#main .inf-rt header b{font-size:15px;line-height:1.25;flex:1 1 120px}
+#main .inf-rt header .tag{flex:none}
+#main .inf-val{font:800 34px/1 "Saira Condensed",sans-serif;overflow-wrap:anywhere}
+#main .inf-gauge{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;height:10px;margin:4px 0 2px}
+#main .inf-gauge i{border-radius:99px}#main .inf-gauge .r{background:#f4a1a1}#main .inf-gauge .o{background:#f8d089}#main .inf-gauge .g{background:#8fd6a5}
+#main .inf-gauge .mk{position:absolute;top:-5px;width:6px;height:20px;margin-left:-3px;border-radius:4px;box-shadow:0 0 0 2px #fff}
+#main .inf-rt small{color:var(--mut);font-size:12.5px;line-height:1.3}
+
+/* K · gráficos */
+#main .inf-t-K .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#main .inf-t-K .charts>div{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fbfcfe}
+#main .inf-t-K .charts h3{font:800 17px "Saira Condensed",sans-serif!important;text-transform:uppercase;letter-spacing:.4px;margin:0 0 8px}
+
+/* ---------- móvil y tablet ---------- */
+@media(max-width:980px){
+ #main .inf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .inf-gcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .inf-d3{grid-template-columns:1fr}
+ #main .inf-cal{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ #main .inf-hero{padding:24px 16px 16px;border-radius:18px}
+ #main .inf-top{align-items:stretch}
+ #main .inf-ctrl,#main .inf-sel,#main .inf-sel select{width:100%}
+ #main .inf-btns{width:100%}#main .inf-btn{flex:1 1 auto;justify-content:center;padding:0 12px}
+ #main .inf-track{gap:3px}
+ #main .inf-st{font-size:12px;border-width:1.5px}
+ #main .inf-st.is-race .inf-i{display:none}
+ #main .inf-st.is-race{border-color:var(--amb)}
+ #main .inf-st{font-size:11px}
+ #main .inf-a,#main .inf-two,#main .inf-t-K .charts{grid-template-columns:1fr}
+ #main .inf-panel{padding:18px 14px 16px;border-radius:18px}
+ #main .inf-panel>h2{font-size:22px}
+ #main .inf-stat.w2{grid-column:auto}
+ #main .inf-cal{grid-template-columns:1fr}
+ #main .inf-panel table{font-size:14px}
+ #main .inf-panel .scroll{overflow-x:auto}
+ #main .inf-tl{padding-left:0}
+ #main .inf-tl::before{left:62px}
+ #main .inf-tl li{grid-template-columns:50px 1fr;gap:0 24px}
+ #main .inf-tl li::before{left:55px}
+ #main .inf-r{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ #main .inf-gc{min-height:96px;padding:10px 12px}
+ #main .inf-gt small{display:none}
+ #main .inf-gt b{font-size:18px}
+ #main .inf-gi{width:32px;height:32px;right:8px;top:8px}
+ #main .inf-gi .inf-i{width:18px;height:18px}
+ #main .inf-tab{flex:1 1 auto;justify-content:center;padding:0 12px;font-size:14.5px}
+ #main .inf-kpi{padding:14px 12px 12px}
+ #main .inf-kpi .ic{display:none}
+ #main .inf-kpi>small:first-of-type{padding-right:0;font-size:11.5px}
+ #main .inf-podio,#main .inf-race{padding:16px}
+ #main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:84px;height:84px}
+}
+
+/* Información · acabado racing: fotografía visible, ficha de pista y logotipos sin fondo. */
+#main .inf{gap:15px}
+#main .inf-hero{padding:24px 24px 18px;gap:12px;border-radius:20px;background-color:#08111e;background-image:linear-gradient(90deg,#08111e 0%,#08111e 34%,rgba(8,17,30,.97) 42%,rgba(8,17,30,.63) 56%,rgba(8,17,30,.08) 80%),url(../assets/info-pitlane.webp);background-repeat:no-repeat;background-size:100% 100%,auto 100%;background-position:center,right center;box-shadow:0 10px 24px #10192a26}
+#main .inf-hero::before{height:5px;background:repeating-linear-gradient(90deg,#e10600 0 26px,transparent 26px 34px);opacity:1}
+#main .inf-hero::after{display:none}
+#main .inf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,25%) minmax(120px,24%);gap:10px 16px;align-items:start}
+#main .inf-ttl{grid-column:1;align-self:center}
+#main .inf-ttl h1{font:900 italic clamp(33px,4.4vw,58px)/1 system-ui,sans-serif;letter-spacing:-.045em;margin:8px 0!important}
+#main .inf-ttl p{font-size:13px}
+#main .inf-kicker{font-size:11px;letter-spacing:1px;line-height:1.35}
+#main .inf-ctrl{grid-column:1/-1;gap:10px}
+#main .inf-sel select,#main .inf-btn{min-height:40px;font-size:13px;padding:0 12px;border-radius:9px}
+#main .inf-sel select{min-width:195px}
+#main .inf-sw{font-size:13px}
+#main .inf-track{margin-top:5px}
+#main .inf-st{max-width:37px}
+#main .inf-circuit-chip{display:grid;grid-template-columns: minmax(68px,42%) minmax(0,1fr);align-items:center;gap:8px;padding:10px 12px;border:1px solid #ffffff3d;border-left:3px solid #e10600;border-radius:12px;background:#0a1424e8;color:#fff;box-shadow:0 6px 16px #0002;text-align:left;min-width:0}
+#main .inf-circuit-draw{width:100%;height:auto;max-height:92px;display:block}
+#main .inf-circuit-chip div{display:grid;gap:3px;min-width:0}
+#main .inf-circuit-chip small{color:#c1cada;font-size:10px;line-height:1.2;font-weight:600}
+#main .inf-circuit-chip b{color:#fff;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+#main .inf-circuit-chip span{font-size:11px;line-height:1.3;color:#eef2f8}
+#main .inf-circuit-chip .inf-circuit-caption{font-size:9px;color:#a6b4c6;font-weight:400}
+#main .inf-circuit-weather{display:flex;align-items:center;gap:5px}
+#main .inf-circuit-weather .inf-i{color:#ffd26e}
+#main .inf-top>.inf-circuit-chip{grid-column:2;align-self:center}
+#main .inf-kpi{padding:13px 15px;box-shadow:0 4px 14px #10192a0d;border:1px solid #e6e9ef;border-radius:15px}
+#main .inf-kpi>b{font:800 clamp(24px,2.8vw,33px)/1.1 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-kpi>small:first-of-type{font-size:11px;line-height:1.3}
+#main .inf-gc{min-height:110px;border-radius:13px;filter:none;padding:12px 13px;box-shadow:0 5px 14px #10192a1a}
+#main .inf-gc.g-ronda{background-image:linear-gradient(90deg,#07101ded 0%,#07101d9c 44%,#07101d13 100%),url(../assets/info-pitlane.webp);background-position:72% center}
+#main .inf-gc.g-carrera{background-image:linear-gradient(90deg,#07101ded 0%,#07101d9c 42%,#07101d0d 100%),url(../assets/info-race.webp);background-position:72% center}
+#main .inf-gc.g-cuentas{background:linear-gradient(110deg,#0b1626 10%,#29384b)}
+#main .inf-gc.g-analisis{background:linear-gradient(110deg,#0b1626 10%,#24374a)}
+#main .inf-gc.g-cuentas::before,#main .inf-gc.g-analisis::before{content:"";position:absolute;inset:auto 0 0 auto;width:46%;height:72%;opacity:.28;pointer-events:none;background:repeating-linear-gradient(90deg,#b8cadb 0 12%,transparent 12% 21%);clip-path:polygon(0 75%,20% 75%,20% 50%,40% 50%,40% 61%,60% 61%,60% 29%,80% 29%,80% 5%,100% 5%,100% 100%,0 100%)}
+#main .inf-gc.g-analisis::before{background:repeating-linear-gradient(90deg,#f36f79 0 12%,transparent 12% 21%)}
+#main .inf-gc.on{transform:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #c40e27,0 7px 16px #c40e2724}
+#main .inf-gc .inf-gt{position:relative;z-index:1}
+#main .inf-gt b{font:800 18px/1.1 system-ui,sans-serif;letter-spacing:-.01em}
+#main .inf-gt small{font-size:12px;color:#e3e8ef;max-width:27ch;text-shadow:0 1px 5px #000}
+#main .inf-tab{min-height:39px;font-size:13px;padding:0 15px}
+#main .inf-panel{border-radius:18px;padding:20px;box-shadow:0 6px 24px #10192a0b}
+#main .inf-panel>h2{font:800 21px/1.2 system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:15px}
+#main .inf-letter{min-width:34px;height:34px;font:800 italic 20px system-ui,sans-serif;border-radius:8px}
+#main .inf-podio,#main .inf-race{display:flex;align-items:center;flex-wrap:nowrap;gap:16px;min-height:143px;border-radius:14px;padding:16px 18px;color:#fff;background-color:#08111e;background-image:linear-gradient(90deg,#08111e 0%,#08111e 27%,#08111ecc 38%,#08111e05 57%,#08111e10 75%,#08111edd 88%,#08111e 100%),url(../assets/info-race.webp);background-position:center,65% center;background-size:100% 100%,auto 100%;background-repeat:no-repeat}
+#main .inf-podio.abn{background-color:#2b1018;background-image:linear-gradient(90deg,#2b1018 0%,#2b1018 28%,#2b1018a0 44%,#2b101840 74%,#2b1018 100%),url(../assets/info-race.webp)}
+#main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:108px;height:88px;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;flex:none;filter:drop-shadow(0 2px 6px #0006)}
+#main .inf-podio .inf-big{flex:0 1 36%;min-width:140px}
+#main .inf-big small{font-size:11px;line-height:1.25;letter-spacing:.6px}
+#main .inf-big b{font:900 italic clamp(38px,5vw,62px)/1 system-ui,sans-serif;color:white;text-shadow:0 3px 14px #0005;margin:5px 0}
+#main .inf-big span{font-size:12px}
+#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{margin-left:auto;flex:0 0 min(28%,230px)}
+#main .inf-race-top{flex:1;min-width:0;gap:14px}
+#main .inf-race-top h3{font:850 italic clamp(24px,3vw,34px)/1.1 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-lap-compare{display:grid;gap:4px;max-width:215px;margin-top:8px}
+#main .inf-lap-compare>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#main .inf-lap-compare small{font-size:9px;color:#cbd5e1;letter-spacing:0;text-transform:none;font-weight:500}
+#main .inf-lap-compare span{font-size:10px;color:#fff;white-space:nowrap}
+#main .inf-lap-bar{height:6px;border-radius:4px;background:#ffffff35;overflow:hidden}
+#main .inf-lap-bar i{display:block;height:100%;background:#eef1f7;border-radius:4px}
+#main .inf-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#main .inf-stat{border-radius:12px;padding:12px 13px}
+#main .inf-stat b{font:800 24px/1.15 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-stat small{font-size:10px}
+@media(max-width:1100px){#main .inf-top{grid-template-columns:minmax(0,1fr) minmax(200px,30%)}#main .inf-hero{background-size:100% 100%,auto 100%;background-position:center,right center}#main .inf-top>.inf-circuit-chip{grid-column:2}#main .inf-podio,#main .inf-race{background-size:100% 100%,auto 100%;background-position:center,center}#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{flex-basis:220px}}
+@media(max-width:780px){#main .inf-top{grid-template-columns:1fr}#main .inf-top>.inf-circuit-chip{grid-column:1;max-width:290px}#main .inf-hero{background-size:100% 100%,auto 75%;background-position:center,right top;background-image:linear-gradient(90deg,#08111e 0%,#08111edf 36%,#08111e60 100%),url(../assets/info-pitlane.webp)}#main .inf-podio,#main .inf-race{flex-wrap:wrap;background-size:100% 100%,auto 100%;background-position:center,right center}#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{margin-left:0;flex:1 1 100%;max-width:100%;grid-template-columns:95px 1fr}#main .inf-podio .inf-big{flex:1;min-width:100px}#main .inf-race-top{flex:1 1 100%}#main .inf-panel{padding:15px}#main .inf-ttl h1{font-size:37px}#main .inf-ctrl{width:100%}#main .inf-gc{min-height:105px}#main .inf-kpis{gap:8px}}
+@media(max-width:480px){#main .inf-kpi>b{font-size:24px}#main .inf-gc{min-height:85px}#main .inf-gt b{font-size:15px}#main .inf-st{font-size:10px}#main .inf-hero{padding:18px 14px 14px}#main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:82px;height:68px}#main .inf-podio,#main .inf-race{padding:12px}#main .inf-ttl h1{font-size:33px}}
