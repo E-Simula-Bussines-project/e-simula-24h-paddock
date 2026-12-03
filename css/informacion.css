@@ -276,3 +276,71 @@
  #main .inf-podio,#main .inf-race{padding:16px}
  #main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:84px;height:84px}
 }
+
+/* Información · acabado racing: fotografía visible, ficha de pista y logotipos sin fondo. */
+#main .inf{gap:15px}
+#main .inf-hero{padding:24px 24px 18px;gap:12px;border-radius:20px;background-color:#08111e;background-image:linear-gradient(90deg,#08111e 0%,#08111e 34%,rgba(8,17,30,.97) 42%,rgba(8,17,30,.63) 56%,rgba(8,17,30,.08) 80%),url(../assets/info-pitlane.webp);background-repeat:no-repeat;background-size:100% 100%,auto 100%;background-position:center,right center;box-shadow:0 10px 24px #10192a26}
+#main .inf-hero::before{height:5px;background:repeating-linear-gradient(90deg,#e10600 0 26px,transparent 26px 34px);opacity:1}
+#main .inf-hero::after{display:none}
+#main .inf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,25%) minmax(120px,24%);gap:10px 16px;align-items:start}
+#main .inf-ttl{grid-column:1;align-self:center}
+#main .inf-ttl h1{font:900 italic clamp(33px,4.4vw,58px)/1 system-ui,sans-serif;letter-spacing:-.045em;margin:8px 0!important}
+#main .inf-ttl p{font-size:13px}
+#main .inf-kicker{font-size:11px;letter-spacing:1px;line-height:1.35}
+#main .inf-ctrl{grid-column:1/-1;gap:10px}
+#main .inf-sel select,#main .inf-btn{min-height:40px;font-size:13px;padding:0 12px;border-radius:9px}
+#main .inf-sel select{min-width:195px}
+#main .inf-sw{font-size:13px}
+#main .inf-track{margin-top:5px}
+#main .inf-st{max-width:37px}
+#main .inf-circuit-chip{display:grid;grid-template-columns: minmax(68px,42%) minmax(0,1fr);align-items:center;gap:8px;padding:10px 12px;border:1px solid #ffffff3d;border-left:3px solid #e10600;border-radius:12px;background:#0a1424e8;color:#fff;box-shadow:0 6px 16px #0002;text-align:left;min-width:0}
+#main .inf-circuit-draw{width:100%;height:auto;max-height:92px;display:block}
+#main .inf-circuit-chip div{display:grid;gap:3px;min-width:0}
+#main .inf-circuit-chip small{color:#c1cada;font-size:10px;line-height:1.2;font-weight:600}
+#main .inf-circuit-chip b{color:#fff;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+#main .inf-circuit-chip span{font-size:11px;line-height:1.3;color:#eef2f8}
+#main .inf-circuit-chip .inf-circuit-caption{font-size:9px;color:#a6b4c6;font-weight:400}
+#main .inf-circuit-weather{display:flex;align-items:center;gap:5px}
+#main .inf-circuit-weather .inf-i{color:#ffd26e}
+#main .inf-top>.inf-circuit-chip{grid-column:2;align-self:center}
+#main .inf-kpi{padding:13px 15px;box-shadow:0 4px 14px #10192a0d;border:1px solid #e6e9ef;border-radius:15px}
+#main .inf-kpi>b{font:800 clamp(24px,2.8vw,33px)/1.1 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-kpi>small:first-of-type{font-size:11px;line-height:1.3}
+#main .inf-gc{min-height:110px;border-radius:13px;filter:none;padding:12px 13px;box-shadow:0 5px 14px #10192a1a}
+#main .inf-gc.g-ronda{background-image:linear-gradient(90deg,#07101ded 0%,#07101d9c 44%,#07101d13 100%),url(../assets/info-pitlane.webp);background-position:72% center}
+#main .inf-gc.g-carrera{background-image:linear-gradient(90deg,#07101ded 0%,#07101d9c 42%,#07101d0d 100%),url(../assets/info-race.webp);background-position:72% center}
+#main .inf-gc.g-cuentas{background:linear-gradient(110deg,#0b1626 10%,#29384b)}
+#main .inf-gc.g-analisis{background:linear-gradient(110deg,#0b1626 10%,#24374a)}
+#main .inf-gc.g-cuentas::before,#main .inf-gc.g-analisis::before{content:"";position:absolute;inset:auto 0 0 auto;width:46%;height:72%;opacity:.28;pointer-events:none;background:repeating-linear-gradient(90deg,#b8cadb 0 12%,transparent 12% 21%);clip-path:polygon(0 75%,20% 75%,20% 50%,40% 50%,40% 61%,60% 61%,60% 29%,80% 29%,80% 5%,100% 5%,100% 100%,0 100%)}
+#main .inf-gc.g-analisis::before{background:repeating-linear-gradient(90deg,#f36f79 0 12%,transparent 12% 21%)}
+#main .inf-gc.on{transform:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #c40e27,0 7px 16px #c40e2724}
+#main .inf-gc .inf-gt{position:relative;z-index:1}
+#main .inf-gt b{font:800 18px/1.1 system-ui,sans-serif;letter-spacing:-.01em}
+#main .inf-gt small{font-size:12px;color:#e3e8ef;max-width:27ch;text-shadow:0 1px 5px #000}
+#main .inf-tab{min-height:39px;font-size:13px;padding:0 15px}
+#main .inf-panel{border-radius:18px;padding:20px;box-shadow:0 6px 24px #10192a0b}
+#main .inf-panel>h2{font:800 21px/1.2 system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:15px}
+#main .inf-letter{min-width:34px;height:34px;font:800 italic 20px system-ui,sans-serif;border-radius:8px}
+#main .inf-podio,#main .inf-race{display:flex;align-items:center;flex-wrap:nowrap;gap:16px;min-height:143px;border-radius:14px;padding:16px 18px;color:#fff;background-color:#08111e;background-image:linear-gradient(90deg,#08111e 0%,#08111e 27%,#08111ecc 38%,#08111e05 57%,#08111e10 75%,#08111edd 88%,#08111e 100%),url(../assets/info-race.webp);background-position:center,65% center;background-size:100% 100%,auto 100%;background-repeat:no-repeat}
+#main .inf-podio.abn{background-color:#2b1018;background-image:linear-gradient(90deg,#2b1018 0%,#2b1018 28%,#2b1018a0 44%,#2b101840 74%,#2b1018 100%),url(../assets/info-race.webp)}
+#main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:108px;height:88px;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;flex:none;filter:drop-shadow(0 2px 6px #0006)}
+#main .inf-podio .inf-big{flex:0 1 36%;min-width:140px}
+#main .inf-big small{font-size:11px;line-height:1.25;letter-spacing:.6px}
+#main .inf-big b{font:900 italic clamp(38px,5vw,62px)/1 system-ui,sans-serif;color:white;text-shadow:0 3px 14px #0005;margin:5px 0}
+#main .inf-big span{font-size:12px}
+#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{margin-left:auto;flex:0 0 min(28%,230px)}
+#main .inf-race-top{flex:1;min-width:0;gap:14px}
+#main .inf-race-top h3{font:850 italic clamp(24px,3vw,34px)/1.1 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-lap-compare{display:grid;gap:4px;max-width:215px;margin-top:8px}
+#main .inf-lap-compare>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#main .inf-lap-compare small{font-size:9px;color:#cbd5e1;letter-spacing:0;text-transform:none;font-weight:500}
+#main .inf-lap-compare span{font-size:10px;color:#fff;white-space:nowrap}
+#main .inf-lap-bar{height:6px;border-radius:4px;background:#ffffff35;overflow:hidden}
+#main .inf-lap-bar i{display:block;height:100%;background:#eef1f7;border-radius:4px}
+#main .inf-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#main .inf-stat{border-radius:12px;padding:12px 13px}
+#main .inf-stat b{font:800 24px/1.15 system-ui,sans-serif;letter-spacing:-.035em}
+#main .inf-stat small{font-size:10px}
+@media(max-width:1100px){#main .inf-top{grid-template-columns:minmax(0,1fr) minmax(200px,30%)}#main .inf-hero{background-size:100% 100%,auto 100%;background-position:center,right center}#main .inf-top>.inf-circuit-chip{grid-column:2}#main .inf-podio,#main .inf-race{background-size:100% 100%,auto 100%;background-position:center,center}#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{flex-basis:220px}}
+@media(max-width:780px){#main .inf-top{grid-template-columns:1fr}#main .inf-top>.inf-circuit-chip{grid-column:1;max-width:290px}#main .inf-hero{background-size:100% 100%,auto 75%;background-position:center,right top;background-image:linear-gradient(90deg,#08111e 0%,#08111edf 36%,#08111e60 100%),url(../assets/info-pitlane.webp)}#main .inf-podio,#main .inf-race{flex-wrap:wrap;background-size:100% 100%,auto 100%;background-position:center,right center}#main .inf-podio>.inf-circuit-chip,#main .inf-race>.inf-circuit-chip{margin-left:0;flex:1 1 100%;max-width:100%;grid-template-columns:95px 1fr}#main .inf-podio .inf-big{flex:1;min-width:100px}#main .inf-race-top{flex:1 1 100%}#main .inf-panel{padding:15px}#main .inf-ttl h1{font-size:37px}#main .inf-ctrl{width:100%}#main .inf-gc{min-height:105px}#main .inf-kpis{gap:8px}}
+@media(max-width:480px){#main .inf-kpi>b{font-size:24px}#main .inf-gc{min-height:85px}#main .inf-gt b{font-size:15px}#main .inf-st{font-size:10px}#main .inf-hero{padding:18px 14px 14px}#main .inf-podio .inf-logo,#main .inf-race .inf-logo{width:82px;height:68px}#main .inf-podio,#main .inf-race{padding:12px}#main .inf-ttl h1{font-size:33px}}

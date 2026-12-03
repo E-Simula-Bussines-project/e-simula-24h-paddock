@@ -473,6 +473,59 @@ const infSvg=(n,s=20)=>`<svg class="inf-i" viewBox="0 0 24 24" width="${s}" heig
 // Variación con flecha: v>0 sube (verde), v<0 baja (rojo). inv=true cuando bajar es bueno.
 const infDelta=(v,fmt,inv)=>v==null||!isFinite(v)?'':`<span class="inf-d ${v===0?'eq':(v>0)!==!!inv?'up':'dn'}">${infSvg(v===0?'eq':v>0?'up':'down',13)}${v>0?'+':v<0?'−':''}${fmt(Math.abs(v))}</span>`;
 const infVacio=(txt,ico)=>`<div class="inf-empty">${infSvg(ico||'flag',34)}<p>${txt}</p></div>`;
+    // Acabado visual del bloque Información. No modifica la simulación ni sus datos.
+    function infRacingVisual(t, st, k, cur, tab) {
+        const root = document.querySelector('#main .inf');
+        if (!root) return;
+        const pts = buildTrack().pts;
+        const xs = pts.map(p => p[0]), zs = pts.map(p => p[2]);
+        const x0 = Math.min(...xs), z0 = Math.min(...zs);
+        const scale = Math.min(148 / (Math.max(...xs) - x0), 72 / (Math.max(...zs) - z0));
+        const point = p => [12 + (p[0] - x0) * scale, 10 + (p[2] - z0) * scale];
+        const path = pts.filter((_, i) => i % 5 === 0).map((p, i) => (i ? 'L' : 'M') + point(p).map(n => n.toFixed(1)).join(' ')).join(' ') + ' Z';
+        const [sx, sy] = point(pts[0]);
+        const map = `<svg class="inf-circuit-draw" viewBox="0 0 174 94" role="img" aria-label="Trazado común de la retransmisión del simulador"><path d="${path}" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="#f3f6fa" stroke-width="3.4" stroke-linejoin="round"/><circle cx="${sx}" cy="${sy}" r="4.6" fill="#e10600" stroke="#fff" stroke-width="1.7"/></svg>`;
+        const fmt = n => Number(n).toLocaleString('es-ES');
+        const info = (r, title, weather = false) => {
+            const ci = CIRC[CAL[r].race] || {};
+            const tr = tramoOf(r);
+            const phase = { DIA: 'Día', NOCHE: 'Noche', AMANECER: 'Amanecer' };
+            return `<div class="inf-circuit-chip">${map}<div><small>${title}</small><b>${esc(ci.nombre || raceOf(r).nombre)}</b><span>${ci.km ? `${fmt(ci.km)} km · ${ci.curvas} curvas` : ''}</span>${weather && tr ? `<span class="inf-circuit-weather">${infSvg(tr.lluvia >= 20 ? 'rain' : tr.cond === 'NOCHE' ? 'moon' : 'sun', 15)}${phase[tr.cond] || ''} · ${tr.tmin}–${tr.tmax} °C</span><span>${tr.lluvia}% de lluvia prevista</span>` : ''}<small class="inf-circuit-caption">Trazado común del simulador</small></div></div>`;
+        };
+        const hero = root.querySelector('.inf-top');
+        let nr = k && isRace(k) ? k : cur;
+        while (nr < CAL.length && !isRace(nr)) nr++;
+        if (hero && nr < CAL.length) hero.querySelector('.inf-ttl').insertAdjacentHTML('afterend', info(nr, nr === k ? 'Circuito de la ronda' : 'Próximo circuito'));
+        const panel = root.querySelector('.inf-panel');
+        const logos = { PROMETEO: 'assets/info-prometeo-dark.webp', QUANTUM: 'assets/info-quantum-dark.webp', MARE: 'assets/info-mare-dark.webp' };
+        function darkLogo(element, r) {
+            const img = element.querySelector('img.inf-logo');
+            const src = logos[CAL[r].race];
+            if (img && src) img.src = src;
+        }
+        if (tab === 'C' && k && isRace(k) && S.res[k]?.race) {
+            const result = panel.querySelector('.inf-podio');
+            if (result) {
+                darkLogo(result, k);
+                result.insertAdjacentHTML('beforeend', info(k, 'Circuito', true));
+                const race = S.res[k].race, lead = Math.max(...Object.values(race.cum)), own = race.cum[t.id] || 0;
+                if (lead > 0) {
+                    const percent = Math.max(0, Math.min(100, 100 * own / lead));
+                    result.querySelector('.inf-big').insertAdjacentHTML('beforeend', `<div class="inf-lap-compare"><div><small>Vueltas acumuladas / líder</small><span>${Math.round(own)} / ${Math.round(lead)}</span></div><div class="inf-lap-bar" role="meter" aria-label="Vueltas respecto al líder" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent)}"><i style="width:${percent}%"></i></div></div>`);
+                }
+            }
+        }
+        if (tab === 'E') {
+            let nx = cur;
+            while (nx < CAL.length && !isRace(nx)) nx++;
+            const race = panel.querySelector('.inf-race');
+            if (race && nx < CAL.length) {
+                darkLogo(race, nx);
+                race.insertAdjacentHTML('beforeend', info(nx, 'Circuito'));
+            }
+        }
+    }
+
 function renderInfo(t,st){const m=$('#main');const ks=visRounds(t,st);if(S.infoR==null||!ks.includes(S.infoR))S.infoR=ks.length?ks[ks.length-1]:0;const k=S.infoR;const p=k?t.pub[k]:t.pub[0];const tab=S.infoTab||'A';
   const cur=st.mode==='FIN'?12:st.r;const c=CAL[cur];
   const nuevo={};if(k){if(S.res[k]&&S.res[k].race)nuevo.C=1;if(finTrim(k)||[3,8,12].includes(k))nuevo.M=1;if(p.resp&&p.resp.length)nuevo.B=1;}
@@ -577,6 +630,7 @@ function renderInfo(t,st){const m=$('#main');const ks=visRounds(t,st);if(S.infoR
    ${st.mode==='EMISION'?`<div class="banner" role="status"><div><b>Termina de ver la carrera para ver los resultados.</b> Se muestran los datos anteriores a la carrera.</div><button class="btn live" data-go="race" type="button">Ir a la carrera</button></div>`:''}
    <section class="inf-panel inf-t-${tab}">${GB(tab)}<h2><span class="inf-letter">${tab}</span>${esc(tabName[1])}<small>· ${k?'datos de la ronda '+k:'balance inicial'}</small></h2>${body}</section>
    <p class="note">Bloque 1 del prototipo. Los importes salen de las reglas de prueba del prototipo.</p></div>`;
+  infRacingVisual(t, st, k, cur, tab);
   m.querySelectorAll('[data-itrk]').forEach(b=>b.onclick=()=>{S.infoR=Number(b.dataset.itrk);save();render();});
   $('#infoR').onchange=e=>{S.infoR=Number(e.target.value);save();render();};
   $('#chG').onchange=e=>{S.guide=e.target.checked;save();render();};$('#chC').onchange=e=>{S.ctas=e.target.checked;save();render();};
