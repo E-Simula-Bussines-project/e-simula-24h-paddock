@@ -1,0 +1,65 @@
+/* E-SIMULA 24H PADDOCK · estilos del rediseño de 0.Inicio. Todo cuelga de .ini (creado por js/inicio.js): no afecta a otras pestañas. */
+.simulador #main .ini{--line:#e0e3e9;--mut:#626c7b;--card:#fff;--acc:#c40e27;--amb:#f5a623;--grn:#15803d;display:flex;flex-direction:column;gap:16px;min-width:0}
+.simulador #main .ini a{color:inherit;text-decoration:none}
+.simulador #main .ini .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.simulador #main .ini .pnl{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px #121a2812;min-width:0}
+.simulador #main .ini .pnl h2{margin:0 0 12px;font:750 17px/1.3 system-ui;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.simulador #main .ini .pnl h2 .ico{color:var(--acc)}.simulador #main .ini .pnl h2 .note{margin-left:auto;font-weight:500}
+.simulador #main .ini .row{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}@media(max-width:900px){.simulador #main .ini .row{grid-template-columns:1fr}}
+
+.simulador #main .ini .season{display:flex;gap:6px;width:100%;margin-top:6px}
+.simulador #main .ini .season i{flex:1;height:8px;border-radius:5px;background:#ffffff30;position:relative}.simulador #main .ini .season i.done{background:var(--amb)}.simulador #main .ini .season i.now{background:#fff;box-shadow:0 0 0 3px #ffffff40;animation:ini-p 1.6s ease-in-out infinite}
+.simulador #main .ini .season-l{width:100%;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.6px;color:#C9D2DD}
+@keyframes ini-p{50%{opacity:.45}}
+
+.simulador #main .ini .player{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#1b1340,#4b1d95 55%,#c40e27);color:#fff;border:0}
+.simulador #main .ini .lvl{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amb) calc(var(--xp)*1%),#ffffff2e 0);position:relative;flex:none}
+.simulador #main .ini .lvl:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1b1340}.simulador #main .ini .lvl b{position:relative;font:800 26px system-ui}
+.simulador #main .ini .player .who{flex:1 1 220px}.simulador #main .ini .player small{color:#d9d3f5}.simulador #main .ini .player h3{margin:2px 0 6px;font:800 21px system-ui}
+.simulador #main .ini .xpbar{height:9px;border-radius:5px;background:#ffffff2e;overflow:hidden}.simulador #main .ini .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#ffd26e);border-radius:5px;transition:width 1s}
+.simulador #main .ini .chips{display:flex;gap:8px;flex-wrap:wrap}.simulador #main .ini .chip{background:#ffffff1f;border:1px solid #ffffff30;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center}
+
+.simulador #main .ini .kpis{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.simulador #main .ini .kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:0 2px 8px #121a2812;transition:transform .18s,border-color .18s}
+.simulador #main .ini .kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
+.simulador #main .ini .kpi .top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.simulador #main .ini .kpi .bub{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--c,#4b1d95)}
+.simulador #main .ini .kpi b{font:800 clamp(22px,2.4vw,28px)/1.1 system-ui;letter-spacing:-.5px}.simulador #main .ini .kpi small{color:var(--mut);font-size:12.5px}
+.simulador #main .ini .kpi svg.spark{width:100%;height:34px;margin-top:4px}.simulador #main .ini .ok{color:var(--grn)}.simulador #main .ini .bad{color:#b91c1c}
+
+
+.simulador #main .ini .idx{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:center}@media(max-width:700px){.simulador #main .ini .idx{grid-template-columns:1fr}}
+.simulador #main .ini .radar{width:100%;max-width:330px;margin:auto;display:block}.simulador #main .ini .radar text{font:600 11px system-ui;fill:var(--mut)}
+.simulador #main .ini .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.simulador #main .ini .gauge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:1px solid transparent;text-align:center;transition:background .15s}
+.simulador #main .ini .gauge:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}.simulador #main .ini .gauge.key{border-color:var(--amb);background:#f5a62318}
+.simulador #main .ini .ring{width:84px;height:84px;position:relative}.simulador #main .ini .ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.simulador #main .ini .ring circle{fill:none;stroke-width:9;stroke-linecap:round}.simulador #main .ini .ring .bg{stroke:var(--line)}.simulador #main .ini .ring .fg{stroke:var(--c);stroke-dasharray:var(--d) 999;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.simulador #main .ini .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px system-ui}
+.simulador #main .ini .gauge span{font-size:13px;font-weight:650}.simulador #main .ini .gauge em{font-style:normal;font-size:12px;font-weight:700}
+.simulador #main .ini .tg2{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;background:var(--amb);color:#0B1626}
+
+.simulador #main .ini .notis{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px}
+.simulador #main .ini .noti{display:flex;gap:11px;align-items:center;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.simulador #main .ini .noti .nb{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
+.simulador #main .ini .noti div{flex:1;min-width:0}.simulador #main .ini .noti b{display:block;font-size:14px}.simulador #main .ini .noti small{color:var(--mut);font-size:12.5px}
+.simulador #main .ini .noti .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.5px;color:#fff;background:var(--c);border-radius:5px;padding:1px 6px;margin-bottom:3px}
+
+.simulador #main .ini .race{display:flex;gap:14px;align-items:center}.simulador #main .ini .race b.nm{font:800 22px system-ui}
+.simulador #main .ini .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.simulador #main .ini .mini div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:9px;align-items:center}.simulador #main .ini .mini .ico{color:var(--acc)}
+.simulador #main .ini .reto{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:linear-gradient(120deg,#ede9fe,#e0e7ff);color:#3730a3;font-weight:650;display:flex;gap:9px}
+
+
+.simulador #main .ini .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.simulador #main .ini .badge{text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:6px}
+.simulador #main .ini .badge .hx{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f5a623,#d97706);box-shadow:0 4px 10px #d9770655}
+.simulador #main .ini .badge.lock{opacity:.55;filter:grayscale(1)}.simulador #main .ini .badge.lock .hx{background:#94a3b8;box-shadow:none}.simulador #main .ini .badge small{font-weight:500;color:var(--mut);font-size:11px}
+
+.simulador #main .ini .decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.simulador #main .ini .dec{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;min-height:54px;transition:transform .15s,border-color .15s}
+.simulador #main .ini .dec:hover{transform:translateY(-2px);border-color:var(--acc)}
+.simulador #main .ini .dec .db{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}
+.simulador #main .ini .dec .st{margin-left:auto;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.simulador #main .ini .prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 12px}.simulador #main .ini .prog i{display:block;height:100%;background:linear-gradient(90deg,#c40e27,#f5a623);border-radius:5px;transition:width 1s}
+@media(prefers-reduced-motion:reduce){.simulador #main .ini *{animation:none!important;transition:none!important}}
