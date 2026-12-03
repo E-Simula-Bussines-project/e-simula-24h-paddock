@@ -1,4 +1,4 @@
-const VERSION = 'v23-acceso-menu';
+const VERSION = 'v24-informacion-visual';
 const CACHE = 'e-simula-' + VERSION;
 const CORE = [
   "./",
@@ -54,6 +54,7 @@ const CORE = [
   "js/motor-cliente.js",
   "js/exportacion.js",
   "css/simulador.css",
+  "css/informacion.css",
   "pages/gestion-profesor.html",
   "pages/gestion-admin.html",
   "js/rondas.js",
