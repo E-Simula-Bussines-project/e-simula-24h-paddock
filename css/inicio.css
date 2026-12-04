@@ -81,7 +81,7 @@
 .simulador #main .ini .noti .btn{flex:none;min-width:auto;min-height:36px;border-radius:9px}
 .simulador #main .ini .ini-row>.ini-pnl:last-child{background:linear-gradient(135deg,#fff 55%,#f3f5fa)}
 /* logros con trofeo */
-.simulador #main .ini .ini-lg{position:relative;overflow:hidden;min-height:170px;border-radius:14px;padding:20px 24px;color:#fff;display:flex;align-items:center;margin-bottom:14px;background-color:#0a1220;background-image:linear-gradient(90deg,#0a1220 0%,#0a1220 40%,#0a1220d9 55%,#0a12204d 78%,#0a122000 100%),url(../assets/inicio-trofeo.webp);background-position:center,right 3% center;background-size:100% 100%,auto 100%;background-repeat:no-repeat}
+.simulador #main .ini .ini-lg{position:relative;overflow:hidden;min-height:170px;border-radius:14px;padding:20px 24px;color:#fff;display:flex;align-items:center;margin-bottom:14px;background-color:#0a1220;background-image:url(../assets/inicio-trofeo-aislado.webp);background-position:right 5% center;background-size:auto 94%;background-repeat:no-repeat}
 .simulador #main .ini .ini-lg div{max-width:52%}
 .simulador #main .ini .ini-lg h2{margin:10px 0 6px;color:#fff;font:900 italic clamp(30px,4vw,46px)/1 system-ui,sans-serif;letter-spacing:-.045em}
 .simulador #main .ini .ini-lg p{margin:0;color:#cbd5e1;font-size:14px}
@@ -109,7 +109,7 @@
  .simulador #main .ini .hero{padding:26px 16px 16px}.simulador #main .ini .ini-track{gap:3px}.simulador #main .ini .ini-track li{font-size:11px;border-width:1.5px}
  .simulador #main .ini .ini-player{flex-wrap:wrap;padding:16px;background:linear-gradient(180deg,#08111ef2,#08111ec7),url(../assets/inicio-coche.webp) center bottom/cover,#08111e}
  .simulador #main .ini .ini-gauges{grid-template-columns:repeat(2,minmax(0,1fr))}
- .simulador #main .ini .ini-pnl{padding:15px}.simulador #main .ini .ini-lg{min-height:155px;padding:16px;background-image:linear-gradient(90deg,#0a1220 0%,#0a1220 35%,#0a1220d9 58%,#0a12205c 100%),url(../assets/inicio-trofeo.webp);background-position:center,right 2% center;background-size:100% 100%,auto 92%}.simulador #main .ini .ini-lg div{max-width:62%}
+ .simulador #main .ini .ini-pnl{padding:15px}.simulador #main .ini .ini-lg{min-height:155px;padding:16px;background-image:url(../assets/inicio-trofeo-aislado.webp);background-position:right 3% center;background-size:auto 88%;background-repeat:no-repeat}.simulador #main .ini .ini-lg div{max-width:62%}
  .simulador #main .ini .ini-kpi .ini-ic{display:none}.simulador #main .ini .ini-kpi>small:first-of-type{padding-right:0}
 }
 @media(prefers-reduced-motion:reduce){.simulador #main .ini *{animation:none!important;transition:none!important}}
