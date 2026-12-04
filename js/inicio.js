@@ -24,12 +24,15 @@
     var web = [25, 50, 75, 100].map(function (k) { return '<polygon points="' + B.map(function (_, i) { return pt(i, k).join(','); }).join(' ') + '" fill="none" stroke="#e0e3e9"/>'; }).join('');
     var poly = B.map(function (b, i) { return pt(i, b.v).join(','); }).join(' ');
     var dots = B.map(function (b, i) { var p = pt(i, b.v); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="' + esc(b.col) + '" stroke="#fff" stroke-width="2"/>'; }).join('');
-    var lab = B.map(function (b, i) { var p = pt(i, 122); return '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="' + (p[0] < C - 5 ? 'end' : p[0] > C + 5 ? 'start' : 'middle') + '" dominant-baseline="middle">' + esc(b.l.replace(' estratégica', '')) + '</text>'; }).join('');
-    return '<svg class="radar" viewBox="-70 -4 420 288" role="img" aria-label="Radar de índices">' + web + '<polygon points="' + poly + '" fill="#c40e2733" stroke="#c40e27" stroke-width="2.5" stroke-linejoin="round"/>' + dots + lab + '</svg>';
+    var lab = B.map(function (b, i) { var p = pt(i, 122); return '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="' + (p[0] < C - 5 ? 'end' : p[0] > C + 5 ? 'start' : 'middle') + '" dominant-baseline="middle">' + esc(b.l.replace(' estratégica', '').replace(' operativa', '')) + '</text>'; }).join('');
+    return '<svg class="radar" viewBox="-96 -14 472 300" role="img" aria-label="Radar de índices">' + web + '<polygon points="' + poly + '" fill="#c40e2733" stroke="#c40e27" stroke-width="2.5" stroke-linejoin="round"/>' + dots + lab + '</svg>';
   }
   function gauge(b) {
-    var len = 2 * Math.PI * 36;
-    return '<a class="gauge ' + (b.key ? 'key' : '') + '" href="#' + esc(b.v2) + '" data-v="' + esc(b.v2) + '" style="--c:' + esc(b.col) + '"><div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" style="--d:' + (len * b.v / 100) + '"/></svg><b>' + b.v + '</b></div><span>' + esc(b.l) + '</span>' + (b.key ? '<span class="tg2">CLAVE</span>' : '') + (b.d ? '<em class="' + (b.dc || '') + '">' + esc(b.d) + '</em>' : '') + '</a>';
+    var len = 2 * Math.PI * 36, dcl = /ok/.test(b.dc) ? 'up' : /bad/.test(b.dc) ? 'dn' : 'eq';
+    return '<a class="ini-gauge' + (b.key ? ' key' : '') + '" href="#' + esc(b.v2) + '" data-v="' + esc(b.v2) + '" style="--c:' + esc(b.col) + '"><div class="ini-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" style="--d:' + (len * b.v / 100) + '"/></svg><b>' + b.v + '</b></div><span class="ini-gl">' + esc(b.l) + '</span>' + (b.key ? '<span class="ini-key">CLAVE</span>' : '') + (b.d ? '<em class="ini-d ' + dcl + '">' + esc(b.d) + '</em>' : '') + '</a>';
+  }
+  function track(r) {
+    return '<ol class="ini-track" aria-label="Temporada: 12 rondas">' + Array.apply(null, Array(12)).map(function (_, i) { return '<li class="' + (i + 1 < r ? 'done' : i + 1 === r ? 'now' : '') + '"><b>' + (i + 1) + '</b></li>'; }).join('') + '</ol>';
   }
 
   function build() {
@@ -87,17 +90,17 @@
 
       /* ---- plantilla ---- */
       var html = '<div data-slot="pre"></div><div data-slot="hero"></div><div data-slot="extra"></div>' +
-        '<section class="pnl player" aria-label="Tu escudería"><div class="lvl" style="--xp:' + xp + '"><b>' + (lvl + 1) + '</b></div><div class="who"><small>NIVEL ' + (lvl + 1) + (team ? ' · ' + esc(team.toUpperCase()) : '') + '</small><h3>' + NIV[lvl] + '</h3><div class="xpbar"><i style="width:' + xp + '%"></i></div><small>' + xp + ' / 100 XP para el siguiente nivel</small></div><div class="chips"><span class="chip">' + ic('trophy') + (posGen ? posGen + '.º general' : 'Sin clasificar') + '</span><span class="chip">' + ic('bolt') + pts + ' pts</span><span class="chip">' + ic('check') + done + '/' + decs.length + ' decisiones</span></div></section>' +
-        '<section class="kpis" aria-label="Resumen">' + gb(res) + tiles.map(function (t, i) {
-          var pv = /^Valoraci/.test(t.l) ? '<div class="prog"><i style="width:' + Math.max(0, Math.min(100, num(t.val))) + '%"></i></div>' : '';
-          return '<a class="kpi" href="#' + esc(t.v) + '" data-v="' + esc(t.v) + '"' + (t.info ? ' data-info="' + esc(t.info) + '"' : '') + ' style="--c:' + TC[i % TC.length] + '"><span class="top"><span class="bub">' + ic(TI(t.l)) + '</span>' + esc(t.l) + '</span><b class="' + esc(t.cls) + '">' + esc(t.val) + '</b><small>' + esc(t.sub) + '</small>' + pv + '</a>';
+        '<section class="ini-pnl ini-player" aria-label="Tu escudería"><div class="ini-lvl" style="--xp:' + xp + '"><b>' + (lvl + 1) + '</b></div><div class="ini-who"><small>NIVEL ' + (lvl + 1) + (team ? ' · ' + esc(team.toUpperCase()) : '') + '</small><h3>' + NIV[lvl] + '</h3><div class="ini-xp"><i style="width:' + xp + '%"></i></div><small>' + xp + ' / 100 XP para el siguiente nivel</small><div class="ini-chips"><span class="ini-chip">' + ic('trophy') + (posGen ? posGen + '.º general' : 'Sin clasificar') + '</span><span class="ini-chip">' + ic('bolt') + pts + ' pts</span><span class="ini-chip">' + ic('check') + done + '/' + decs.length + ' decisiones</span></div></div></section>' +
+        '<section class="ini-kpis" aria-label="Resumen">' + gb(res) + tiles.map(function (t) {
+          var pv = /^Valoraci/.test(t.l) ? '<div class="ini-prog"><i style="width:' + Math.max(0, Math.min(100, num(t.val))) + '%"></i></div>' : '';
+          return '<a class="ini-kpi ' + (/bad/.test(t.cls) ? 'bad' : /ok/.test(t.cls) ? 'ok' : '') + '" href="#' + esc(t.v) + '" data-v="' + esc(t.v) + '"' + (t.info ? ' data-info="' + esc(t.info) + '"' : '') + '><span class="ini-ic">' + ic(TI(t.l)) + '</span><small>' + esc(t.l) + '</small><b>' + esc(t.val) + '</b><small>' + esc(t.sub) + '</small>' + pv + '</a>';
         }).join('') + '</section>' +
-        '<section class="pnl" aria-label="Índices de gestión">' + gb(idxS) + '<h2>' + ic('chart') + 'Índices de gestión<span class="note">' + esc((idxS.querySelector('.note') || {}).textContent || '') + '</span></h2><div class="idx">' + radar(all) +
-        '<div><div class="note"><b>Rendimiento</b> · entran en el cálculo de la carrera</div><div class="gauges">' + perf.map(gauge).join('') + '</div><div class="note"><b>Empresa</b> · patrocinadores, nota y estrategia</div><div class="gauges">' + emp.map(gauge).join('') + '</div></div></div></section>' +
-        '<div class="row"><section class="pnl" aria-label="Notificaciones urgentes">' + gb(notS) + '<h2>' + ic('bell') + 'Notificaciones' + (notHead ? '<a class="note" href="#notis" data-v="notis">' + esc(notHead.textContent) + '</a>' : '') + '</h2><div data-slot="notis"></div></section><div data-slot="race"></div></div>' +
-        '<section class="pnl" aria-label="Logros"><h2>' + ic('trophy') + 'Logros<span class="note">' + LOG.filter(function (x) { return x[2]; }).length + ' de ' + LOG.length + ' conseguidos</span></h2><div class="badges">' + LOG.map(function (l) { return '<div class="badge ' + (l[2] ? '' : 'lock') + '"><span class="hx">' + ic(l[2] ? l[1] : 'lock') + '</span>' + l[0] + '<small>' + l[3] + '</small></div>'; }).join('') + '</div></section>' +
-        '<section class="pnl" aria-label="Estado de las decisiones">' + gb(decS) + '<h2>' + ic('check') + 'Estado de las decisiones<span class="note">' + esc(decNote) + '</span></h2><div class="prog"><i style="width:' + (decs.length ? Math.round(done * 100 / decs.length) : 0) + '%"></i></div><div class="decs">' + decs.map(function (d) {
-          return '<a class="dec" href="#' + esc(d.v) + '" data-v="' + esc(d.v) + '" style="--c:' + esc(d.col) + '"><span class="db">' + ic(BI[d.v]) + '</span>' + esc(d.n) + '<span class="st" style="' + esc(d.sty) + '">' + esc(d.st) + '</span></a>';
+        '<section class="ini-pnl" aria-label="Índices de gestión">' + gb(idxS) + '<h2><span class="ini-letter">' + ic('chart') + '</span>Índices de gestión<span class="ini-sub">' + esc((idxS.querySelector('.note') || {}).textContent || '') + '</span></h2><div class="ini-idx">' + radar(all) +
+        '<div><div class="ini-sub"><b>Rendimiento</b> · entran en el cálculo de la carrera</div><div class="ini-gauges">' + perf.map(gauge).join('') + '</div><div class="ini-sub"><b>Empresa</b> · patrocinadores, nota y estrategia</div><div class="ini-gauges">' + emp.map(gauge).join('') + '</div></div></div></section>' +
+        '<div class="ini-row"><section class="ini-pnl" aria-label="Notificaciones urgentes">' + gb(notS) + '<h2><span class="ini-letter">' + ic('bell') + '</span>Notificaciones' + (notHead ? '<a class="ini-sub" href="#notis" data-v="notis">' + esc(notHead.textContent) + '</a>' : '') + '</h2><div data-slot="notis"></div></section><div data-slot="race"></div></div>' +
+        '<section class="ini-pnl" aria-label="Logros"><div class="ini-lg"><div><span class="ini-pillr">' + LOG.filter(function (x) { return x[2]; }).length + ' de ' + LOG.length + ' conseguidos</span><h2>Logros</h2><p>Desbloquea insignias cuidando tus índices y tu tesorería.</p></div></div><div class="ini-badges">' + LOG.map(function (l) { return '<div class="ini-badge ' + (l[2] ? '' : 'lock') + '"><span class="hx">' + ic(l[2] ? l[1] : 'lock') + '</span><b>' + l[0] + '</b><small>' + l[3] + '</small></div>'; }).join('') + '</div></section>' +
+        '<section class="ini-pnl" aria-label="Estado de las decisiones">' + gb(decS) + '<h2><span class="ini-letter">' + ic('check') + '</span>Estado de las decisiones<span class="ini-sub">' + esc(decNote) + '</span></h2><div class="ini-prog"><i style="width:' + (decs.length ? Math.round(done * 100 / decs.length) : 0) + '%"></i></div><div class="ini-decs">' + decs.map(function (d) {
+          return '<a class="ini-dec" href="#' + esc(d.v) + '" data-v="' + esc(d.v) + '" style="--c:' + esc(d.col) + '"><span class="ini-di">' + ic(BI[d.v]) + '</span><span class="ini-dn">' + esc(d.n) + '</span><span class="ini-ds" style="' + esc(d.sty) + '">' + esc(d.st) + '</span></a>';
         }).join('') + '</div></section><div data-slot="post"></div>';
       var wrap = document.createElement('div');
       wrap.className = 'ini';
@@ -109,12 +112,12 @@
       [].forEach.call(notis ? notis.querySelectorAll('.noti') : [], function (n) {
         var tg = n.querySelector('.tag'); if (!tg) return;
         n.style.setProperty('--c', tg.style.background || '#4A5768');
-        n.insertAdjacentHTML('afterbegin', '<span class="nb">' + ic(NT[tg.textContent.trim()] || 'star') + '</span>');
+        n.insertAdjacentHTML('afterbegin', '<span class="ini-nb">' + ic(NT[tg.textContent.trim()] || 'star') + '</span>');
       });
-      var h2c = carS.querySelector('h2'); if (h2c) h2c.insertAdjacentHTML('afterbegin', ic('flag'));
-      carS.classList.add('pnl');
-      var season = '<div class="season" aria-label="Temporada">' + Array.apply(null, Array(12)).map(function (_, i) { return '<i class="' + (i + 1 < ronda ? 'done' : i + 1 === ronda ? 'now' : '') + '"></i>'; }).join('') + '</div><div class="season-l"><span>R1</span><span>TEMPORADA · 12 RONDAS</span><span>R12</span></div>';
-      hero.insertAdjacentHTML('beforeend', season);
+      var h2c = carS.querySelector('h2'); if (h2c) h2c.insertAdjacentHTML('afterbegin', '<span class="ini-letter">' + ic('flag') + '</span>');
+      carS.classList.add('ini-pnl');
+      extra.forEach(function (n) { if (n.classList && n.classList.contains('card')) n.classList.add('ini-pnl'); });
+      hero.insertAdjacentHTML('beforeend', track(ronda));
       put('pre', pre); put('hero', [hero]); put('extra', extra); put('notis', notis ? [notis] : []); put('race', [carS.closest('.row2') ? carS : carS]); put('post', post);
       main.replaceChildren(wrap);
     } catch (e) { if (window.console) console.warn('Inicio: se mantiene el diseño original', e); }
