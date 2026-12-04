@@ -1,65 +1,115 @@
-/* E-SIMULA 24H PADDOCK · estilos del rediseño de 0.Inicio. Todo cuelga de .ini (creado por js/inicio.js): no afecta a otras pestañas. */
-.simulador #main .ini{--line:#e0e3e9;--mut:#626c7b;--card:#fff;--acc:#c40e27;--amb:#f5a623;--grn:#15803d;display:flex;flex-direction:column;gap:16px;min-width:0}
+/* E-SIMULA 24H PADDOCK · 0.Inicio con el estilo racing de Información.
+   Todo cuelga de .ini (lo crea js/inicio.js) y las clases nuevas llevan prefijo ini-: no afecta a otras pestañas.
+   Imágenes nuevas: ../assets/inicio-coche.webp y ../assets/inicio-trofeo.webp */
+.simulador #main .ini{--red:#e10600;--navy:#0a1424;--ink:#0b1626;--mut:#5b6678;--line:#e4e8f0;--okc:#15803d;--okb:#e3f6ea;--badc:#c81e1e;--badb:#fde8e8;--amb:#f5a623;display:grid;gap:15px;min-width:0}
+.simulador #main .ini *{min-width:0}
 .simulador #main .ini a{color:inherit;text-decoration:none}
 .simulador #main .ini .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.simulador #main .ini .pnl{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px #121a2812;min-width:0}
-.simulador #main .ini .pnl h2{margin:0 0 12px;font:750 17px/1.3 system-ui;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.simulador #main .ini .pnl h2 .ico{color:var(--acc)}.simulador #main .ini .pnl h2 .note{margin-left:auto;font-weight:500}
-.simulador #main .ini .row{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}@media(max-width:900px){.simulador #main .ini .row{grid-template-columns:1fr}}
-
-.simulador #main .ini .season{display:flex;gap:6px;width:100%;margin-top:6px}
-.simulador #main .ini .season i{flex:1;height:8px;border-radius:5px;background:#ffffff30;position:relative}.simulador #main .ini .season i.done{background:var(--amb)}.simulador #main .ini .season i.now{background:#fff;box-shadow:0 0 0 3px #ffffff40;animation:ini-p 1.6s ease-in-out infinite}
-.simulador #main .ini .season-l{width:100%;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.6px;color:#C9D2DD}
-@keyframes ini-p{50%{opacity:.45}}
-
-.simulador #main .ini .player{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#1b1340,#4b1d95 55%,#c40e27);color:#fff;border:0}
-.simulador #main .ini .lvl{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amb) calc(var(--xp)*1%),#ffffff2e 0);position:relative;flex:none}
-.simulador #main .ini .lvl:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1b1340}.simulador #main .ini .lvl b{position:relative;font:800 26px system-ui}
-.simulador #main .ini .player .who{flex:1 1 220px}.simulador #main .ini .player small{color:#d9d3f5}.simulador #main .ini .player h3{margin:2px 0 6px;font:800 21px system-ui}
-.simulador #main .ini .xpbar{height:9px;border-radius:5px;background:#ffffff2e;overflow:hidden}.simulador #main .ini .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f5a623,#ffd26e);border-radius:5px;transition:width 1s}
-.simulador #main .ini .chips{display:flex;gap:8px;flex-wrap:wrap}.simulador #main .ini .chip{background:#ffffff1f;border:1px solid #ffffff30;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center}
-
-.simulador #main .ini .kpis{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.simulador #main .ini .kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:0 2px 8px #121a2812;transition:transform .18s,border-color .18s}
-.simulador #main .ini .kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
-.simulador #main .ini .kpi .top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
-.simulador #main .ini .kpi .bub{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--c,#4b1d95)}
-.simulador #main .ini .kpi b{font:800 clamp(22px,2.4vw,28px)/1.1 system-ui;letter-spacing:-.5px}.simulador #main .ini .kpi small{color:var(--mut);font-size:12.5px}
-.simulador #main .ini .kpi svg.spark{width:100%;height:34px;margin-top:4px}.simulador #main .ini .ok{color:var(--grn)}.simulador #main .ini .bad{color:#b91c1c}
-
-
-.simulador #main .ini .idx{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:center}@media(max-width:700px){.simulador #main .ini .idx{grid-template-columns:1fr}}
-.simulador #main .ini .radar{width:100%;max-width:330px;margin:auto;display:block}.simulador #main .ini .radar text{font:600 11px system-ui;fill:var(--mut)}
-.simulador #main .ini .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.simulador #main .ini .gauge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:1px solid transparent;text-align:center;transition:background .15s}
-.simulador #main .ini .gauge:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}.simulador #main .ini .gauge.key{border-color:var(--amb);background:#f5a62318}
-.simulador #main .ini .ring{width:84px;height:84px;position:relative}.simulador #main .ini .ring svg{transform:rotate(-90deg);width:100%;height:100%}
-.simulador #main .ini .ring circle{fill:none;stroke-width:9;stroke-linecap:round}.simulador #main .ini .ring .bg{stroke:var(--line)}.simulador #main .ini .ring .fg{stroke:var(--c);stroke-dasharray:var(--d) 999;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
-.simulador #main .ini .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px system-ui}
-.simulador #main .ini .gauge span{font-size:13px;font-weight:650}.simulador #main .ini .gauge em{font-style:normal;font-size:12px;font-weight:700}
-.simulador #main .ini .tg2{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;background:var(--amb);color:#0B1626}
-
-.simulador #main .ini .notis{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px}
-.simulador #main .ini .noti{display:flex;gap:11px;align-items:center;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent)}
-.simulador #main .ini .noti .nb{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
-.simulador #main .ini .noti div{flex:1;min-width:0}.simulador #main .ini .noti b{display:block;font-size:14px}.simulador #main .ini .noti small{color:var(--mut);font-size:12.5px}
-.simulador #main .ini .noti .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.5px;color:#fff;background:var(--c);border-radius:5px;padding:1px 6px;margin-bottom:3px}
-
-.simulador #main .ini .race{display:flex;gap:14px;align-items:center}.simulador #main .ini .race b.nm{font:800 22px system-ui}
-.simulador #main .ini .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
-.simulador #main .ini .mini div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:9px;align-items:center}.simulador #main .ini .mini .ico{color:var(--acc)}
-.simulador #main .ini .reto{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:linear-gradient(120deg,#ede9fe,#e0e7ff);color:#3730a3;font-weight:650;display:flex;gap:9px}
-
-
-.simulador #main .ini .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
-.simulador #main .ini .badge{text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:6px}
-.simulador #main .ini .badge .hx{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f5a623,#d97706);box-shadow:0 4px 10px #d9770655}
-.simulador #main .ini .badge.lock{opacity:.55;filter:grayscale(1)}.simulador #main .ini .badge.lock .hx{background:#94a3b8;box-shadow:none}.simulador #main .ini .badge small{font-weight:500;color:var(--mut);font-size:11px}
-
-.simulador #main .ini .decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.simulador #main .ini .dec{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;min-height:54px;transition:transform .15s,border-color .15s}
-.simulador #main .ini .dec:hover{transform:translateY(-2px);border-color:var(--acc)}
-.simulador #main .ini .dec .db{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}
-.simulador #main .ini .dec .st{margin-left:auto;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.simulador #main .ini .prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 12px}.simulador #main .ini .prog i{display:block;height:100%;background:linear-gradient(90deg,#c40e27,#f5a623);border-radius:5px;transition:width 1s}
+/* portada (hero original con su imagen) */
+.simulador #main .ini .hero{overflow:hidden;border-radius:20px;box-shadow:0 10px 24px #10192a26;padding:30px 26px 22px;min-height:0;align-content:center}
+.simulador #main .ini .hero::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#e10600 0 26px,transparent 26px 34px);z-index:1}
+.simulador #main .ini .hero h1{font:900 italic clamp(33px,4.4vw,58px)/1 system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;margin:10px 0}
+.simulador #main .ini .hero .k{font-size:11px;letter-spacing:1px}
+.simulador #main .ini .hero .clock{border-radius:12px}
+.simulador #main .ini .ini-track{position:relative;z-index:1;list-style:none;margin:8px 0 0;padding:0;width:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.simulador #main .ini .ini-track::before{content:"";position:absolute;left:3%;right:3%;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#ffffff59 0 8px,transparent 8px 14px)}
+.simulador #main .ini .ini-track li{position:relative;display:grid;place-items:center;margin:0 auto;width:100%;max-width:37px;aspect-ratio:1;border-radius:50%;border:2px solid #ffffff4d;background:#101b2e;color:#94a3b8;font:800 14px system-ui,sans-serif;text-shadow:none}
+.simulador #main .ini .ini-track li.done{background:#fff;border-color:#fff;color:var(--navy)}
+.simulador #main .ini .ini-track li.now{background:var(--red);border-color:#fff;color:#fff;box-shadow:0 0 0 4px #e1060066;animation:ini-pulse 1.8s infinite}
+@keyframes ini-pulse{0%{box-shadow:0 0 0 0 #f5a623aa}70%{box-shadow:0 0 0 9px #f5a62300}100%{box-shadow:0 0 0 0 #f5a62300}}
+/* tarjetas base */
+.simulador #main .ini .ini-pnl{position:relative;background:#fff;border:0;border-radius:18px;padding:20px;box-shadow:0 1px 0 #0b162610,0 8px 24px #10192a14;min-width:0}
+.simulador #main .ini .ini-pnl h2{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 15px;font:800 21px/1.2 system-ui,sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink)}
+.simulador #main .ini .ini-letter{display:inline-grid;place-items:center;min-width:36px;height:34px;padding:0 8px;background:var(--red);color:#fff;border-radius:8px;transform:skewX(-8deg);box-shadow:3px 3px 0 var(--navy)}
+.simulador #main .ini .ini-letter .ico{transform:skewX(8deg);width:19px;height:19px}
+.simulador #main .ini .ini-sub{margin-left:auto;font:500 13px system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--mut)}
+.simulador #main .ini .ini-pnl .note{color:var(--mut)}
+/* jugador: coche de resistencia a la derecha */
+.simulador #main .ini .ini-player{display:flex;align-items:center;gap:18px;min-height:150px;color:#fff;padding:20px 24px;border-radius:18px;background:linear-gradient(90deg,#08111e 0%,#08111e 46%,#08111ed9 60%,#08111e1f 100%),url(../assets/inicio-coche.webp) right center/auto 112% no-repeat,#08111e;box-shadow:0 10px 24px #10192a26}
+.simulador #main .ini .ini-player::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:18px 0 0 18px;background:var(--red)}
+.simulador #main .ini .ini-lvl{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amb) calc(var(--xp)*1%),#ffffff2e 0);position:relative;flex:none}
+.simulador #main .ini .ini-lvl::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#0b1626}
+.simulador #main .ini .ini-lvl b{position:relative;font:900 italic 32px system-ui,sans-serif}
+.simulador #main .ini .ini-who{flex:0 1 560px;display:grid;gap:5px}
+.simulador #main .ini .ini-who small{color:#aebbd0;font-size:11px;font-weight:700;letter-spacing:1px}
+.simulador #main .ini .ini-who h3{margin:0;font:900 italic clamp(26px,3.2vw,38px)/1 system-ui,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.simulador #main .ini .ini-xp{height:9px;border-radius:5px;background:#ffffff2e;overflow:hidden;max-width:420px}
+.simulador #main .ini .ini-xp i{display:block;height:100%;background:linear-gradient(90deg,#e10600,#f5a623);border-radius:5px;transition:width 1s}
+.simulador #main .ini .ini-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.simulador #main .ini .ini-chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;border:1px solid #ffffff38;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px}
+/* números grandes */
+.simulador #main .ini .ini-kpis{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.simulador #main .ini .ini-kpi{position:relative;overflow:hidden;display:grid;gap:3px;align-content:start;background:#fff;border:1px solid #e6e9ef;border-radius:15px;padding:14px 16px 13px;box-shadow:0 4px 14px #10192a0d;transition:transform .18s,box-shadow .18s}
+.simulador #main .ini .ini-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--navy)}
+.simulador #main .ini .ini-kpi.ok::before{background:#16a34a}.simulador #main .ini .ini-kpi.bad::before{background:var(--red)}
+.simulador #main .ini .ini-kpi:hover{transform:translateY(-3px);box-shadow:0 10px 22px #10192a1f}
+.simulador #main .ini .ini-ic{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#eef2f8;color:var(--navy)}
+.simulador #main .ini .ini-kpi.ok .ini-ic{background:var(--okb);color:var(--okc)}.simulador #main .ini .ini-kpi.bad .ini-ic{background:var(--badb);color:var(--badc)}
+.simulador #main .ini .ini-kpi>small:first-of-type{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);padding-right:44px;line-height:1.3}
+.simulador #main .ini .ini-kpi>b{font:800 clamp(24px,2.8vw,33px)/1.1 system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);margin-top:4px;overflow-wrap:anywhere}
+.simulador #main .ini .ini-kpi.bad>b{color:var(--badc)}.simulador #main .ini .ini-kpi.ok>b{color:var(--okc)}
+.simulador #main .ini .ini-kpi>small:last-of-type{font-size:12.5px;color:var(--mut)}
+.simulador #main .ini .ini-prog{height:8px;border-radius:5px;background:#e8ecf1;overflow:hidden;margin:8px 0 2px}
+.simulador #main .ini .ini-prog i{display:block;height:100%;background:linear-gradient(90deg,#e10600,#f5a623);border-radius:5px;transition:width 1s}
+/* índices: radar + medidores (columnas fijas, nada se corta) */
+.simulador #main .ini .ini-idx{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:22px;align-items:center;max-width:1180px;margin:0 auto}
+.simulador #main .ini .ini-idx>div:last-child{display:grid;gap:8px;align-content:start}
+.simulador #main .ini .ini-radar{width:100%;height:auto;display:block;overflow:visible}
+.simulador #main .ini .ini-radar text{font:700 12px system-ui,sans-serif;fill:#43506a}
+.simulador #main .ini .ini-idx .ini-sub{margin:6px 0 0;font-size:12.5px;display:block}
+.simulador #main .ini .ini-gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.simulador #main .ini .ini-gauge{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:14px 6px 12px;text-align:center;border:1px solid var(--line);border-radius:14px;background:#fbfcfe;transition:transform .15s,border-color .15s}
+.simulador #main .ini .ini-gauge:hover{transform:translateY(-2px);border-color:var(--c)}
+.simulador #main .ini .ini-gauge.key{border-color:var(--amb);background:#fff9ec;box-shadow:0 0 0 3px #f5a62329}
+.simulador #main .ini .ini-ring{position:relative;width:min(92px,100%);aspect-ratio:1;flex:none}
+.simulador #main .ini .ini-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.simulador #main .ini .ini-ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.simulador #main .ini .ini-ring .bg{stroke:#e8ecf1}.simulador #main .ini .ini-ring .fg{stroke:var(--c);stroke-dasharray:var(--d) 999;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.simulador #main .ini .ini-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 24px system-ui,sans-serif;color:var(--ink)}
+.simulador #main .ini .ini-gl{font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.simulador #main .ini .ini-key{font-size:10px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:99px;background:var(--amb);color:#1b1305}
+.simulador #main .ini .ini-d{display:inline-flex;align-items:center;font-style:normal;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef2f8;color:var(--mut)}
+.simulador #main .ini .ini-d.up{background:var(--okb);color:var(--okc)}.simulador #main .ini .ini-d.dn{background:var(--badb);color:var(--badc)}
+/* notificaciones y esta ronda */
+.simulador #main .ini .ini-row{display:grid;grid-template-columns:1.35fr 1fr;gap:15px;align-items:stretch}
+.simulador #main .ini .ini-row>*{min-width:0}
+.simulador #main .ini .notis{max-height:330px;gap:8px}
+.simulador #main .ini .noti{align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--c,#0a1424);border-radius:14px;background:#fbfcfe}
+.simulador #main .ini .noti .tag{flex:none;white-space:nowrap;display:inline-block;margin-bottom:4px;font-size:11px;letter-spacing:.5px;border-radius:8px}
+.simulador #main .ini .noti b{font-size:14.5px}
+.simulador #main .ini .ini-nb{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--c,#0a1424);flex:none}
+.simulador #main .ini .noti .btn{flex:none;min-width:auto;min-height:36px;border-radius:9px}
+.simulador #main .ini .ini-row>.ini-pnl:last-child{background:linear-gradient(135deg,#fff 55%,#f3f5fa)}
+/* logros con trofeo */
+.simulador #main .ini .ini-lg{position:relative;overflow:hidden;min-height:150px;border-radius:14px;padding:20px 24px;color:#fff;display:flex;align-items:center;margin-bottom:14px;background:linear-gradient(90deg,#0a1220 0%,#0a1220 44%,#0a1220cc 58%,#0a122000 82%),url(../assets/inicio-trofeo.webp) right 6% top 8%/auto 135% no-repeat,#0a1220}
+.simulador #main .ini .ini-lg div{max-width:52%}
+.simulador #main .ini .ini-lg h2{margin:10px 0 6px;color:#fff;font:900 italic clamp(30px,4vw,46px)/1 system-ui,sans-serif;letter-spacing:-.045em}
+.simulador #main .ini .ini-lg p{margin:0;color:#cbd5e1;font-size:14px}
+.simulador #main .ini .ini-pillr{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:4px 12px;font:700 12px system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+.simulador #main .ini .ini-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.simulador #main .ini .ini-badge{display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.simulador #main .ini .ini-badge b{font-size:13.5px}.simulador #main .ini .ini-badge small{color:var(--mut);font-size:11.5px}
+.simulador #main .ini .ini-badge .hx{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f5a623,#d97706);box-shadow:0 5px 12px #d9770655}
+.simulador #main .ini .ini-badge.lock{background:#f6f8fb}.simulador #main .ini .ini-badge.lock .hx{background:#94a3b8;box-shadow:none}.simulador #main .ini .ini-badge.lock b{color:var(--mut)}
+/* decisiones */
+.simulador #main .ini .ini-decs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.simulador #main .ini .ini-dec{display:flex;align-items:center;gap:11px;min-height:56px;padding:9px 12px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;background:#fff;font-weight:700;font-size:14px;transition:transform .15s,box-shadow .15s}
+.simulador #main .ini .ini-dec:hover{transform:translateY(-2px);box-shadow:0 8px 18px #10192a1a}
+.simulador #main .ini .ini-di{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);flex:none}
+.simulador #main .ini .ini-dn{flex:1;line-height:1.2}
+.simulador #main .ini .ini-ds{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.simulador #main .ini .ini-decs+*{margin-top:0}
+/* otros bloques del Inicio que ya existían (bienvenida, accesos rápidos…) */
+.simulador #main .ini .card.ini-pnl h2{font-size:18px}
+.simulador #main .ini .sim-quick button{border-radius:10px}
+@media(max-width:1280px){.simulador #main .ini .ini-decs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.simulador #main .ini .ini-decs{grid-template-columns:repeat(2,minmax(0,1fr))}.simulador #main .ini .ini-idx{grid-template-columns:minmax(0,1fr);max-width:640px}.simulador #main .ini .ini-row{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .simulador #main .ini .ini-decs{grid-template-columns:minmax(0,1fr)}
+ .simulador #main .ini .hero{padding:26px 16px 16px}.simulador #main .ini .ini-track{gap:3px}.simulador #main .ini .ini-track li{font-size:11px;border-width:1.5px}
+ .simulador #main .ini .ini-player{flex-wrap:wrap;padding:16px;background:linear-gradient(180deg,#08111ef2,#08111ec7),url(../assets/inicio-coche.webp) center bottom/cover,#08111e}
+ .simulador #main .ini .ini-gauges{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .simulador #main .ini .ini-pnl{padding:15px}.simulador #main .ini .ini-lg{padding:16px}.simulador #main .ini .ini-lg div{max-width:62%}
+ .simulador #main .ini .ini-kpi .ini-ic{display:none}.simulador #main .ini .ini-kpi>small:first-of-type{padding-right:0}
+}
 @media(prefers-reduced-motion:reduce){.simulador #main .ini *{animation:none!important;transition:none!important}}
