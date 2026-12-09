@@ -1,4 +1,4 @@
-const VERSION = 'v25-informacion-racing';
+const VERSION = 'v26-estrategia';
 const CACHE = 'e-simula-' + VERSION;
 const CORE = [
   "./",
@@ -55,6 +55,8 @@ const CORE = [
   "js/exportacion.js",
   "css/simulador.css",
   "css/informacion.css",
+  "css/estrategia.css",
+  "js/estrategia.js",
   "assets/info-mare-dark.webp",
   "assets/info-pitlane.webp",
   "assets/info-prometeo-dark.webp",
