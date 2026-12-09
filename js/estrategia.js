@@ -28,16 +28,17 @@
 
   /* Descripciones orientativas de cada estrategia (definiciones generales de dirección de empresas). */
   var STRAT = {
-    COSTES: {i: 'coin', t: 'Eficiencia', d: 'Producir y operar al menor coste posible para poder competir en precio.'},
-    DIFERENCIACION: {i: 'star', t: 'Valor de marca', d: 'Ofrecer algo único, ya sea producto, marca o rendimiento, por lo que el cliente paga más.'},
-    ENFOQUE: {i: 'leaf', t: 'Sostenible', d: 'Centrarse en un nicho concreto con una propuesta sostenible.'},
-    DIVERSIFICACION: {i: 'layers', t: 'Varias líneas', d: 'Repartir el riesgo con varias fuentes de ingresos.'},
-    ALIANZAS: {i: 'users', t: 'Cooperación', d: 'Crecer de la mano de socios, proveedores y patrocinadores.'}
+    COSTES: {i: 'coin', t: 'Eficiencia', d: 'Producir y operar al menor coste posible para poder competir en precio.', p: 'ganar con neumáticos bien gestionados y paradas perfectas, gastando justo lo necesario.'},
+    DIFERENCIACION: {i: 'star', t: 'Valor de marca', d: 'Ofrecer algo único, ya sea producto, marca o rendimiento, por lo que el cliente paga más.', p: 'el coche más rápido y espectacular de la parrilla, el que todos quieren ver.'},
+    ENFOQUE: {i: 'leaf', t: 'Sostenible', d: 'Centrarse en un nicho concreto con una propuesta sostenible.', p: 'especialista en un circuito concreto, con un coche limpio y muy eficiente.'},
+    DIVERSIFICACION: {i: 'layers', t: 'Varias líneas', d: 'Repartir el riesgo con varias fuentes de ingresos.', p: 'correr en varias categorías a la vez para no depender de una sola carrera.'},
+    ALIANZAS: {i: 'users', t: 'Cooperación', d: 'Crecer de la mano de socios, proveedores y patrocinadores.', p: 'un equipo con grandes socios y patrocinadores que te empujan en cada vuelta.'}
   };
   var JUNTA = {
     MANTENER: {i: 'check', t: 'Continuidad', d: 'Sigues con la estrategia que ya has declarado.'},
     CAMBIAR: {i: 'swap', t: 'Con coste', d: 'Replanteas la estrategia declarada. Implica un coste.'}
   };
+  var calcAct = ''; /* activo total escrito en la calculadora (solo en pantalla, no se guarda) */
   var pendingFocus = null; /* tras cada cambio el motor repinta: se devuelve el foco a la misma opción */
 
   function fire(el) { el.dispatchEvent(new Event('change', {bubbles: true})); }
@@ -52,7 +53,7 @@
       var tab = on || (!anyChecked && first) ? 0 : -1; first = false;
       return '<button type="button" class="est-opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + tab + '" data-val="' + esc(o.value) + '" data-k="' + esc(sel.dataset.k) + '"' + (dis ? ' disabled' : '') + '>' +
         '<span class="est-oi">' + ic(m.i) + '</span>' +
-        '<span class="est-ot"><b>' + esc(o.textContent) + '</b>' + (m.d ? '<small>' + esc(m.d) + '</small>' : '') + '</span>' +
+        '<span class="est-ot"><b>' + esc(o.textContent) + '</b>' + (m.d ? '<small>' + esc(m.d) + '</small>' : '') + (m.p ? '<span class="est-pist">' + ic('flag') + '<span><b>En pista:</b> ' + esc(m.p) + '</span></span>' : '') + '</span>' +
         (m.t ? '<em class="est-tag">' + esc(m.t) + '</em>' : '') +
         '<span class="est-tick" aria-hidden="true">' + ic('check') + '</span></button>';
     }).join('');
@@ -78,6 +79,26 @@
       choose(bs[(i + keys[e.key] + bs.length) % bs.length]);
     });
     return box;
+  }
+
+  /* Cuentarrevoluciones del objetivo ROA (0–20 %): solo visual, el valor real es el input original. */
+  function dial(v) {
+    var R = 90, cx = 110, cy = 112;
+    var ticks = [0, 5, 10, 15, 20].map(function (t) {
+      var a = Math.PI * (1 - t / 20);
+      return '<text x="' + (cx + Math.cos(a) * (R + 15)).toFixed(1) + '" y="' + (cy - Math.sin(a) * (R + 15) + 4).toFixed(1) + '" text-anchor="middle">' + t + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 220 166" role="img" aria-label="Cuentarrevoluciones del objetivo ROA"><defs><linearGradient id="est-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1fbf6b"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#e10600"/></linearGradient></defs>' +
+      '<path class="est-arc-bg" d="M20 112A90 90 0 0 1 200 112"/><path class="est-arc-fg" d="M20 112A90 90 0 0 1 200 112"/>' + ticks +
+      '<g class="est-needle"><line x1="110" y1="112" x2="110" y2="40"/><circle cx="110" cy="112" r="8"/></g>' +
+      '<text class="est-dv" id="est-rv" x="110" y="154" text-anchor="middle">' + (v != null ? v : '—') + '</text></svg>';
+  }
+  function setDial(box, v) {
+    var x = Math.max(0, Math.min(20, v || 0));
+    var fg = box.querySelector('.est-arc-fg'), nd = box.querySelector('.est-needle'), tx = box.querySelector('#est-rv');
+    if (fg) fg.style.strokeDasharray = (Math.PI * 90 * x / 20).toFixed(1) + ' 999';
+    if (nd) nd.style.transform = 'rotate(' + (-90 + 180 * x / 20) + 'deg)';
+    if (tx) tx.textContent = v == null ? '—' : String(v);
   }
 
   function section(n, id, title, help, state) {
@@ -121,7 +142,7 @@
       wrap.innerHTML = '<header class="est-hero"><div class="est-hero-in"><small class="est-kick">' + ic('flag') + 'Bloque 3 · Dirección</small><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p>' +
         '<div class="est-chips"><span class="est-chip ' + (editable ? 'live' : '') + '">' + esc(stTxt) + '</span>' +
         '<span class="est-chip">' + ic('target') + (curName ? esc(curName) : 'Sin estrategia declarada') + '</span>' +
-        (roa ? '<span class="est-chip">' + ic('coin') + (roaVal != null ? 'ROA objetivo ' + roaVal + ' %' : 'ROA sin fijar') + '</span>' : '') + '</div></div></header><div data-slot="form"></div>';
+        (roa ? '<span class="est-chip">' + ic('coin') + (roaVal != null ? 'ROA objetivo ' + roaVal + ' %' : 'ROA sin fijar') + '</span>' : '') + '</div><div class="est-prog" data-slot="prog"></div></div><div class="est-car" aria-hidden="true"><i class="est-sp"></i><i class="est-sp"></i><i class="est-sp"></i><img src="assets/gt.webp" alt="" width="395" height="121" decoding="async"></div></header><div data-slot="form"></div>';
 
       /* ---- formulario: se conserva el <form id="frm"> original ---- */
       var native = document.createElement('div');
@@ -137,31 +158,42 @@
 
       if (roa) {
         var s2 = section(++n, 'est-t2', 'Objetivo de rentabilidad', 'ROA: resultado de explotación entre activo total, en %. Fija una meta realista para tu plan.', {ok: roaVal != null, txt: roaVal != null ? 'Fijado' : 'Pendiente'});
-        var pct = Math.max(0, Math.min(100, (roaVal || 0) * 5));
         var box = document.createElement('div');
         box.className = 'est-roa';
-        box.innerHTML = '<div class="est-read"><b id="est-rv">' + (roaVal != null ? roaVal : '—') + '</b><span>% ROA objetivo</span></div>' +
-          '<div class="est-meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="est-ctl"><button type="button" class="est-step" data-d="-1" aria-label="Bajar un punto"' + (roa.disabled ? ' disabled' : '') + '>−</button><div data-slot="roa"></div><button type="button" class="est-step" data-d="1" aria-label="Subir un punto"' + (roa.disabled ? ' disabled' : '') + '>+</button></div>' +
-          '<div class="est-presets" role="group" aria-label="Valores habituales">' + [2, 4, 6, 8, 10].map(function (v) { return '<button type="button" class="est-pre' + (roaVal === v ? ' on' : '') + '" data-pv="' + v + '"' + (roa.disabled ? ' disabled' : '') + '>' + v + ' %</button>'; }).join('') + '</div>';
+        var dis = roa.disabled ? ' disabled' : '';
+        box.innerHTML = '<div class="est-dial">' + dial(roaVal) + '<span class="est-du">% ROA objetivo</span></div>' +
+          '<div class="est-ctl"><button type="button" class="est-step" data-d="-1" aria-label="Bajar un punto"' + dis + '>−</button><div data-slot="roa"></div><button type="button" class="est-step" data-d="1" aria-label="Subir un punto"' + dis + '>+</button></div>' +
+          '<div class="est-presets" role="group" aria-label="Valores habituales">' + [2, 4, 6, 8, 10].map(function (v) { return '<button type="button" class="est-pre' + (roaVal === v ? ' on' : '') + '" data-pv="' + v + '"' + dis + '>' + v + ' %</button>'; }).join('') + '</div>' +
+          '<div class="est-calc"><h3>' + ic('doc') + 'Prueba las cuentas</h3><p>¿Qué resultado necesitas para llegar a tu objetivo? Escribe tu activo total (lo ves en Información › Balance de situación).</p>' +
+          '<label class="est-calc-f">Activo total (€)<input type="number" min="0" step="1000" inputmode="numeric" id="est-act" placeholder="Ej.: 120000" value="' + esc(calcAct) + '"></label><p class="est-out" id="est-out" aria-live="polite"></p></div>';
         box.querySelector('[data-slot="roa"]').replaceWith(lblRoa);
         function setRoa(v, key) { if (roa.disabled) return; pendingFocus = {k: 'roa', b: key}; roa.value = String(Math.max(0, v)); fire(roa); }
+        function calcOut() {
+          var o = box.querySelector('#est-out'), act = Number(calcAct), r = Number(roa.value);
+          if (!o) return;
+          if (!act || roa.value === '') { o.textContent = 'Fija el ROA y escribe tu activo total para ver el resultado que necesitas.'; return; }
+          var f = function (n) { return Math.round(n).toLocaleString('es-ES'); };
+          o.innerHTML = 'Con un activo de <b>' + f(act) + ' €</b> y un ROA del <b>' + r + ' %</b>, necesitas un resultado de explotación de <b>' + f(act * r / 100) + ' €</b>.';
+        }
         box.addEventListener('click', function (e) {
           var st = e.target.closest('.est-step'), pr = e.target.closest('.est-pre');
           if (st) setRoa((Number(roa.value) || 0) + Number(st.getAttribute('data-d')), 'step' + st.getAttribute('data-d'));
           else if (pr) setRoa(Number(pr.getAttribute('data-pv')), 'pre' + pr.getAttribute('data-pv'));
         });
-        roa.addEventListener('input', function () {
-          var v = Number(roa.value), rv = box.querySelector('#est-rv'), m = box.querySelector('.est-meter i');
-          if (rv) rv.textContent = roa.value === '' ? '—' : String(v);
-          if (m) m.style.width = Math.max(0, Math.min(100, (v || 0) * 5)) + '%';
-        });
+        roa.addEventListener('input', function () { setDial(box, roa.value === '' ? null : Number(roa.value)); calcOut(); });
+        box.querySelector('#est-act').addEventListener('input', function (e) { calcAct = e.target.value; calcOut(); });
+        calcOut();
+        /* la aguja arranca en 0 y sube hasta el valor al pintar la pestaña */
+        var dl = box.querySelector('.est-dial');
+        setDial(box, null);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { if (dl.isConnected) setDial(box, roaVal); }); });
         s2.appendChild(box);
         secs.push(s2);
       }
 
       if (jun) {
         var s3 = section(++n, 'est-t3', 'Junta: decisión sobre la estrategia', 'La junta revisa tu estrategia. Decide si la mantienes o la cambias.', {ok: !!jun.value, txt: jun.value ? 'Decidida' : 'Pendiente'});
+        s3.insertAdjacentHTML('beforeend', '<img class="est-deco" src="assets/info-pitlane.webp" alt="" width="434" height="186" loading="lazy" decoding="async">');
         s3.appendChild(radioGroup(jun, JUNTA, 'est-t3'));
         native.appendChild(lblJun);
         secs.push(s3);
@@ -178,6 +210,8 @@
         secs.push(s4);
       }
 
+      var done = secs.filter(function (x) { return x.querySelector('.est-state.ok'); }).length;
+      wrap.querySelector('[data-slot="prog"]').outerHTML = '<div class="est-pg" role="img" aria-label="Plan de carrera: ' + done + ' de ' + secs.length + ' apartados completos"><span>' + (done === secs.length ? ic('check') + '¡Plan listo para la parrilla!' : 'Plan de carrera <b>' + done + '/' + secs.length + '</b>') + '</span><div class="est-flags">' + secs.map(function (x) { return '<i class="' + (x.querySelector('.est-state.ok') ? 'ok' : '') + '"></i>'; }).join('') + '</div></div>';
       frm.className = 'est-form';
       frm.replaceChildren.apply(frm, secs.concat([native]));
       wrap.querySelector('[data-slot="form"]').replaceWith(frm);
