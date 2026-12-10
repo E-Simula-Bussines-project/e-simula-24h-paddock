@@ -1,6 +1,48 @@
-<!doctype html><html lang="es"><head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Acceso · E-SIMULA 24H Paddock</title><link rel="stylesheet" href="css/login.css">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/cliente.css">
-</head><body class="login-page"><div class="shell"><div class="brand"><img class="official-logo" src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock"></div><main class="card"><h1>Iniciar sesión</h1><p>Accede al simulador de escuderías.</p><form id="login"><label>Usuario<input id="user" autocomplete="username" placeholder="Introduce tu usuario" required></label><label>Contraseña<input id="pass" type="password" autocomplete="current-password" placeholder="Introduce tu contraseña" required></label><p id="error" class="err" role="alert" hidden>Usuario o contraseña incorrectos.</p><button type="submit">Iniciar sesión</button></form><div class="demo"><b>Acceso rápido</b><p>Elige una vista para probar el simulador.</p><div class="quick-login"><button type="button" data-role="alumno">Alumno</button><button type="button" data-role="profesor">Profesor</button><button type="button" data-role="admin">Administrador</button></div><small>Usuarios de prueba: alumno, profesor y admin · Contraseña: 1234</small></div></main><div class="foot">E-SIMULA 24H Paddock · Prototipo</div></div><script src="js/login.js"></script><script src="js/pwa.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+    <base href="../">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Acceso · E-SIMULA 24H Paddock</title>
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/cliente.css">
+</head>
+<body class="login-page">
+    <div class="shell">
+        <div class="brand">
+            <img class="official-logo" src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock">
+        </div>
+        <main class="card">
+            <h1>Iniciar sesión</h1>
+            <p id="aviso-demo">Acceso de demostración. No introduzcas credenciales reales.</p>
+            <form id="login" aria-describedby="aviso-demo">
+                <label for="user">Usuario de prueba
+                    <input id="user" autocomplete="username" placeholder="Introduce tu usuario" required>
+                </label>
+                <label for="pass">Contraseña de prueba
+                    <input id="pass" type="password" autocomplete="current-password" placeholder="Introduce tu contraseña" required>
+                </label>
+                <p id="error" class="err" role="alert" hidden>Usuario o contraseña incorrectos.</p>
+                <button type="submit">Entrar en modo de prueba</button>
+            </form>
+            <div class="demo">
+                <b>Acceso rápido</b>
+                <p>Elige una vista para probar el simulador.</p>
+                <div class="quick-login">
+                    <button type="button" data-role="alumno">Alumno</button>
+                    <button type="button" data-role="profesor">Profesor</button>
+                    <button type="button" data-role="admin">Administrador</button>
+                </div>
+                <small>Usuarios de prueba: alumno, profesor y admin · Contraseña: 1234</small>
+            </div>
+        </main>
+        <div class="foot">E-SIMULA 24H Paddock · Prototipo</div>
+    </div>
+    <script src="js/login.js"></script>
+    <script src="js/pwa.js"></script>
+</body>
+</html>
