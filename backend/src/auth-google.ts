@@ -1,0 +1,114 @@
+import { Router } from 'express';
+import type { Request, Response } from 'express';
+import { OAuth2Client } from 'google-auth-library';
+import { randomBytes } from 'node:crypto';
+
+const SESSION_MS = 60 * 60 * 1000;
+const NONCE_MS = 10 * 60 * 1000;
+
+type UsuarioGoogle = {
+    googleId: string;
+    nombre: string;
+    email: string;
+    foto: string | null;
+    rol: 'alumno';
+};
+
+export function authGoogle(clientId: string, origin: string) {
+    const router = Router();
+    const google = new OAuth2Client(clientId);
+    const sesiones = new Map<string, { usuario: UsuarioGoogle; expira: number }>();
+    const nonces = new Map<string, number>();
+    const cookie = { httpOnly: true, sameSite: 'lax' as const, secure: origin.startsWith('https:'), path: '/' };
+    const sessionName = 'esimula_session';
+    const nonceName = 'esimula_nonce';
+
+    function leerCookie(req: Request, nombre: string) {
+        return req.headers.cookie?.split(';').map(s => s.trim()).find(s => s.startsWith(nombre + '='))?.slice(nombre.length + 1);
+    }
+
+    function limpiar() {
+        const ahora = Date.now();
+        for (const [id, s] of sesiones) if (s.expira <= ahora) sesiones.delete(id);
+        for (const [id, expira] of nonces) if (expira <= ahora) nonces.delete(id);
+    }
+
+    function sesion(req: Request) {
+        const id = leerCookie(req, sessionName);
+        const s = id ? sesiones.get(id) : undefined;
+        return s && s.expira > Date.now() ? s.usuario : null;
+    }
+
+    function cerrarSesion(req: Request, res: Response) {
+        const id = leerCookie(req, sessionName);
+        if (id) sesiones.delete(id);
+        res.clearCookie(sessionName, cookie);
+    }
+
+    router.use((req, res, next) => {
+        res.setHeader('Cache-Control', 'no-store');
+        limpiar();
+        if (req.method !== 'GET' && req.get('origin') !== origin) {
+            res.status(403).json({ error: 'Origen no permitido.' });
+            return;
+        }
+        next();
+    });
+
+    router.get('/config', (req, res) => {
+        const anterior = leerCookie(req, nonceName);
+        if (anterior) nonces.delete(anterior);
+        const nonce = randomBytes(32).toString('hex');
+        nonces.set(nonce, Date.now() + NONCE_MS);
+        res.cookie(nonceName, nonce, { ...cookie, maxAge: NONCE_MS });
+        res.json({ clientId, nonce });
+    });
+
+    router.post('/google', async (req, res) => {
+        const nonce = leerCookie(req, nonceName);
+        const expira = nonce ? nonces.get(nonce) : undefined;
+        if (!nonce || !expira || expira <= Date.now() || typeof req.body?.credential !== 'string') {
+            res.status(400).json({ error: 'Petición de inicio de sesión no válida.' });
+            return;
+        }
+        nonces.delete(nonce);
+        res.clearCookie(nonceName, cookie);
+        try {
+            const ticket = await google.verifyIdToken({ idToken: req.body.credential, audience: clientId });
+            const datos = ticket.getPayload();
+            if (!datos?.sub || !datos.email || !datos.email_verified || datos.nonce !== nonce) {
+                res.status(401).json({ error: 'No se ha podido verificar tu cuenta.' });
+                return;
+            }
+            const usuario: UsuarioGoogle = {
+                googleId: datos.sub,
+                nombre: datos.name || datos.email,
+                email: datos.email,
+                foto: datos.picture || null,
+                rol: 'alumno'
+            };
+            cerrarSesion(req, res);
+            const id = randomBytes(32).toString('hex');
+            sesiones.set(id, { usuario, expira: Date.now() + SESSION_MS });
+            res.cookie(sessionName, id, { ...cookie, maxAge: SESSION_MS });
+            res.json({ usuario });
+        } catch {
+            res.status(401).json({ error: 'Google no ha podido verificar tu identidad. Recarga e inténtalo otra vez.' });
+        }
+    });
+
+    router.get('/me', (req, res) => {
+        const usuario = sesion(req);
+        if (!usuario) {
+            res.status(401).json({ error: 'No has iniciado sesión.' });
+            return;
+        }
+        res.json({ usuario });
+    });
+
+    router.post('/logout', (req, res) => {
+        cerrarSesion(req, res);
+        res.status(204).end();
+    });
+    return router;
+}
