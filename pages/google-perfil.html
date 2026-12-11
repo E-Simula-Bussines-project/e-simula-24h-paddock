@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <base href="../">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mi cuenta · E-SIMULA 24H Paddock</title>
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="icon" href="icons/icon-192.png">
+</head>
+<body class="login-page">
+    <div class="shell">
+        <div class="brand"><img class="official-logo" src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock"></div>
+        <main class="card">
+            <h1>Mi cuenta</h1>
+            <p id="estado" role="status">Comprobando sesión...</p>
+            <section id="cuenta" hidden>
+                <img id="foto" alt="Foto de perfil" width="64" height="64" style="border-radius:50%;object-fit:cover" hidden>
+                <h2 id="nombre"></h2>
+                <p id="email"></p>
+                <p>Rol provisional: alumno</p>
+                <p>Tu identidad está verificada. La conexión con Prisma todavía está pendiente.</p>
+                <button id="demo" type="button">Abrir simulador de demostración</button>
+                <button id="logout" type="button" style="margin-top:12px">Cerrar sesión</button>
+            </section>
+        </main>
+        <div class="foot">E-SIMULA 24H Paddock · Prototipo</div>
+    </div>
+    <script src="js/google-perfil.js"></script>
+</body>
+</html>
