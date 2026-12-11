@@ -8,16 +8,13 @@
     const destinos = { alumno: 'index.html', profesor: 'pages/profesor.html', admin: 'pages/admin.html' };
     const api = (ruta) => new URL('api/auth/' + ruta, document.baseURI).href;
     sessionStorage.removeItem('paddock-rol');
-
     function entrar(rol) {
         sessionStorage.setItem('paddock-rol', rol);
         location.href = new URL(destinos[rol], document.baseURI).href;
     }
-
     document.querySelectorAll('[data-role]').forEach(b => {
         b.addEventListener('click', () => entrar(b.dataset.role));
     });
-
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         const rol = usuario.value.trim().toLowerCase();
@@ -27,12 +24,10 @@
         }
         entrar(rol);
     });
-
     function mostrarError(mensaje) {
         googleError.textContent = mensaje;
         googleError.hidden = false;
     }
-
     async function entrarConGoogle(respuesta) {
         try {
             const res = await fetch(api('google'), {
@@ -40,13 +35,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credential: respuesta.credential })
             });
-            if (!res.ok) throw new Error('No se ha podido iniciar sesión. Recarga la página e inténtalo otra vez.');
+            if (!res.ok)
+                throw new Error('No se ha podido iniciar sesión. Recarga la página e inténtalo otra vez.');
             location.href = new URL('pages/google-perfil.html', document.baseURI).href;
-        } catch (e) {
+        }
+        catch (e) {
             mostrarError(e instanceof Error ? e.message : 'Error de conexión.');
         }
     }
-
     async function iniciarGoogle() {
         try {
             const sesion = await fetch(api('me'), { cache: 'no-store' });
@@ -54,9 +50,11 @@
                 document.querySelector('#cuenta-activa').hidden = false;
             }
             const res = await fetch(api('config'), { cache: 'no-store' });
-            if (!res.ok) throw new Error();
+            if (!res.ok)
+                throw new Error();
             const config = await res.json();
-            if (!config.clientId || !config.nonce) throw new Error();
+            if (!config.clientId || !config.nonce)
+                throw new Error();
             const script = document.createElement('script');
             script.src = 'https://accounts.google.com/gsi/client';
             script.async = true;
@@ -67,7 +65,8 @@
             };
             script.onerror = () => mostrarError('No se ha podido cargar Google. Comprueba tu conexión.');
             document.head.appendChild(script);
-        } catch {
+        }
+        catch {
             mostrarError('Para acceder con Google, abre el servidor Express de E-SIMULA.');
         }
     }
