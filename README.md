@@ -4,6 +4,8 @@ Prototipo del simulador empresarial de escuderias de resistencia.
 
 Web: https://e-simula-bussines-project.github.io/e-simula-24h-paddock/
 
+Web en Alwaysdata: [https://e-simula.alwaysdata.net](https://e-simula.alwaysdata.net)
+
 ## Ejecutar en local
 
 ```sh
