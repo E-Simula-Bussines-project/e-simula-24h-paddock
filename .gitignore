@@ -12,3 +12,5 @@ dist/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+# Cliente de Prisma generado (se crea con npm run db:generate)
+backend/src/generated/

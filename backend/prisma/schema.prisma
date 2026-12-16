@@ -1,0 +1,100 @@
+// Modelo de Prisma de E-SIMULA. Refleja sql/01_esquema.sql.
+// La BBDD es la fuente de verdad: si cambia, ejecuta `npm run db:pull`.
+// Lo que Prisma no modela sigue funcionando en PostgreSQL:
+//   - CHECK usuari_equip_requereix_classe (equip_id solo con classe_id)
+//   - triggers equip_amb_membres y valida_membres (equipo con 2 o 3 miembros)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model rol {
+  id         Int          @id @default(autoincrement())
+  nom        String       @unique
+  usuari_rol usuari_rol[]
+}
+
+model centre {
+  id     Int      @id @default(autoincrement())
+  nom    String
+  classe classe[]
+}
+
+model usuari {
+  id        Int     @id @default(autoincrement())
+  google_id String? @unique
+  nom       String?
+  correu    String  @unique
+  foto_url  String?
+  classe_id Int?
+  equip_id  Int?
+
+  classe             classe?      @relation("alumne_classe", fields: [classe_id], references: [id], onDelete: SetNull)
+  equip              equip?       @relation(fields: [equip_id], references: [id], onDelete: SetNull)
+  rols               usuari_rol[]
+  classes_professor  classe[]     @relation("professor_classe")
+  classes_creades    classe[]     @relation("creadora_classe")
+
+  @@index([classe_id], map: "usuari_classe_idx")
+  @@index([equip_id], map: "usuari_equip_idx")
+}
+
+model usuari_rol {
+  usuari_id Int
+  rol_id    Int
+
+  usuari usuari @relation(fields: [usuari_id], references: [id], onDelete: Cascade)
+  rol    rol    @relation(fields: [rol_id], references: [id], onDelete: Restrict)
+
+  @@id([usuari_id, rol_id])
+  @@index([rol_id], map: "usuari_rol_rol_idx")
+}
+
+model classe {
+  id             Int     @id @default(autoincrement())
+  nom            String
+  codi_alumne    String  @unique
+  codi_professor String  @unique
+  professor_id   Int?
+  centre_id      Int
+  creada_per     Int
+
+  professor usuari?   @relation("professor_classe", fields: [professor_id], references: [id], onDelete: SetNull)
+  centre    centre    @relation(fields: [centre_id], references: [id], onDelete: Restrict)
+  creadora  usuari    @relation("creadora_classe", fields: [creada_per], references: [id], onDelete: Restrict)
+  alumnes   usuari[]  @relation("alumne_classe")
+  partides  partida[]
+
+  @@index([centre_id], map: "classe_centre_idx")
+  @@index([professor_id], map: "classe_professor_idx")
+  @@index([creada_per], map: "classe_creada_per_idx")
+}
+
+model partida {
+  id           Int      @id @default(autoincrement())
+  nom          String
+  classe_id    Int
+  estat        String
+  data_creacio DateTime @default(now()) @db.Timestamptz(6)
+
+  classe classe  @relation(fields: [classe_id], references: [id], onDelete: Restrict)
+  equips equip[]
+
+  @@index([classe_id], map: "partida_classe_idx")
+}
+
+model equip {
+  id         Int    @id @default(autoincrement())
+  nom        String
+  partida_id Int
+
+  partida partida  @relation(fields: [partida_id], references: [id], onDelete: Restrict)
+  membres usuari[]
+
+  @@index([partida_id], map: "equip_partida_idx")
+}
