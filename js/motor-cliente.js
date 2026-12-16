@@ -962,7 +962,8 @@
     // Acabado visual del bloque Información. No modifica la simulación ni sus datos.
     function infRacingVisual(t, st, k, cur, tab) {
         const root = document.querySelector('#main .inf');
-        if (!root) return;
+        if (!root)
+            return;
         const pts = buildTrack().pts;
         const xs = pts.map(p => p[0]), zs = pts.map(p => p[2]);
         const x0 = Math.min(...xs), z0 = Math.min(...zs);
@@ -980,14 +981,17 @@
         };
         const hero = root.querySelector('.inf-top');
         let nr = k && isRace(k) ? k : cur;
-        while (nr < CAL.length && !isRace(nr)) nr++;
-        if (hero && nr < CAL.length) hero.querySelector('.inf-ttl').insertAdjacentHTML('afterend', info(nr, nr === k ? 'Circuito de la ronda' : 'Próximo circuito'));
+        while (nr < CAL.length && !isRace(nr))
+            nr++;
+        if (hero && nr < CAL.length)
+            hero.querySelector('.inf-ttl').insertAdjacentHTML('afterend', info(nr, nr === k ? 'Circuito de la ronda' : 'Próximo circuito'));
         const panel = root.querySelector('.inf-panel');
         const logos = { PROMETEO: 'assets/info-prometeo-dark.webp', QUANTUM: 'assets/info-quantum-dark.webp', MARE: 'assets/info-mare-dark.webp' };
         function darkLogo(element, r) {
             const img = element.querySelector('img.inf-logo');
             const src = logos[CAL[r].race];
-            if (img && src) img.src = src;
+            if (img && src)
+                img.src = src;
         }
         if (tab === 'C' && k && isRace(k) && S.res[k]?.race) {
             const result = panel.querySelector('.inf-podio');
@@ -1003,7 +1007,8 @@
         }
         if (tab === 'E') {
             let nx = cur;
-            while (nx < CAL.length && !isRace(nx)) nx++;
+            while (nx < CAL.length && !isRace(nx))
+                nx++;
             const race = panel.querySelector('.inf-race');
             if (race && nx < CAL.length) {
                 darkLogo(race, nx);
@@ -1011,7 +1016,6 @@
             }
         }
     }
-
     function renderInfo(t, st) {
         const m = $('#main');
         const ks = visRounds(t, st);
