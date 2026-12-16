@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes } from 'node:crypto';
+import { prisma } from './db.js';
 
 const SESSION_MS = 60 * 60 * 1000;
 const NONCE_MS = 10 * 60 * 1000;
@@ -80,6 +81,19 @@ export function authGoogle(clientId: string, origin: string) {
                 res.status(401).json({ error: 'No se ha podido verificar tu cuenta.' });
                 return;
             }
+            await prisma.usuari.upsert({
+                where: { google_id: datos.sub },
+                create: {
+                    google_id: datos.sub,
+                    nom: datos.name || datos.email,
+                    correu: datos.email,
+                    foto_url: datos.picture || null
+                },
+                update: {
+                    nom: datos.name || datos.email,
+                     foto_url: datos.picture || null
+                }
+            });
             const usuario: UsuarioGoogle = {
                 googleId: datos.sub,
                 nombre: datos.name || datos.email,
