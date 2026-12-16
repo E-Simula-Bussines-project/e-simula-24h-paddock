@@ -15,9 +15,8 @@ if (!clientId || !clientId.endsWith('.apps.googleusercontent.com')) {
     throw new Error('Configura GOOGLE_CLIENT_ID en backend/.env o en .env de la raíz.');
 }
 const port = Number(process.env.PORT ?? 3000);
-const origin = `http://localhost:${port}`;
-const app = express();
-app.disable('x-powered-by');
+const origin = process.env.APP_ORIGIN || `http://localhost:${port}`;
+const host = process.env.HOST || process.env.IP || 'localhost';const app = express();
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/auth', authGoogle(clientId, origin));
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -30,4 +29,4 @@ for (const carpeta of ['assets', 'icons', 'css', 'js', 'pages']) {
 for (const archivo of ['index.html', 'manifest.webmanifest']) {
     app.get('/' + archivo, (_req, res) => res.sendFile(join(raiz, archivo)));
 }
-app.listen(port, 'localhost', () => console.log(`E-SIMULA: ${origin}/pages/login.html`));
+app.listen(port, host, () => console.log(`E-SIMULA: ${origin}/pages/login.html`));
