@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <base href="../">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Clases · Administración de E-SIMULA</title>
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/admin-clases.css">
+</head>
+<body>
+    <header class="cabecera-admin">
+        <a href="pages/administracion-clases.html" aria-label="Administración de E-SIMULA">
+            <img src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock">
+        </a>
+        <div class="cuenta-admin">
+            <span id="nombreAdmin"></span>
+            <button type="button" class="boton-secundario" id="cerrarSesion">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="estructura-admin">
+        <nav class="menu-admin" aria-label="Administración">
+            <p>Administración</p>
+            <a href="pages/administracion-clases.html" aria-current="page">Clases</a>
+        </nav>
+
+        <main class="contenido-admin">
+            <h1>Clases</h1>
+            <p class="descripcion">Crea clases y consulta los códigos de acceso del alumnado y del profesorado.</p>
+            <p id="avisoPagina" role="status">Cargando clases…</p>
+
+            <div class="paneles-admin" id="panelClases" hidden>
+                <section class="tarjeta-admin" aria-labelledby="tituloNueva">
+                    <h2 id="tituloNueva">Nueva clase</h2>
+                    <form id="formularioClase">
+                        <label for="nombreClase">Nombre de la clase</label>
+                        <input id="nombreClase" name="nombre" placeholder="DAW 2" maxlength="100" required>
+                        <button class="boton-primario" type="submit">Crear clase y generar códigos</button>
+                        <p id="avisoCreacion" role="status" hidden></p>
+                    </form>
+                </section>
+
+                <section class="tarjeta-admin" aria-labelledby="tituloListado">
+                    <h2 id="tituloListado">Clases creadas</h2>
+                    <p id="sinClases" hidden>Aún no hay clases.</p>
+                    <ul id="listaClases" class="lista-clases"></ul>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <template id="plantillaClase">
+        <li class="clase">
+            <h3 data-nombre></h3>
+            <div class="codigos-clase">
+                <div class="codigo-clase">
+                    <span>Alumnado</span>
+                    <code data-codigo-alumno></code>
+                    <button class="boton-copiar" type="button" data-copiar-alumno>Copiar</button>
+                </div>
+                <div class="codigo-clase">
+                    <span>Profesorado</span>
+                    <code data-codigo-profesor></code>
+                    <button class="boton-copiar" type="button" data-copiar-profesor>Copiar</button>
+                </div>
+            </div>
+            <p class="aviso-copia" data-aviso-copia role="status" hidden></p>
+        </li>
+    </template>
+    <script src="js/adminClases.js"></script>
+</body>
+</html>

@@ -10,6 +10,9 @@ function generarCodigo() {
     return Array.from({ length: 6 }, () => caracteresCodigo[randomInt(caracteresCodigo.length)]).join('');
 }
 
+// Solo las rutas de administración usan esta selección con ambos códigos.
+const datosClaseAdmin = { id: true, nom: true, codi_alumne: true, codi_professor: true } as const;
+
 type Cuenta = { id: number; admin: boolean };
 
 export function registrarRutasClases(
@@ -35,7 +38,7 @@ export function registrarRutasClases(
 
         const clases = await prisma.classe.findMany({
             orderBy: { nom: 'asc' },
-            select: { id: true, nom: true, codi_alumne: true }
+            select: datosClaseAdmin
         });
         res.json({ clases });
     });
@@ -67,12 +70,11 @@ export function registrarRutasClases(
                     data: {
                         nom: nombre,
                         codi_alumne: codigoAlumno,
-                        // El esquema exige los dos códigos; la respuesta solo comparte el del alumnado.
                         codi_professor: codigoProfesor,
                         centre_id: centros[0].id,
                         creada_per: admin.id
                     },
-                    select: { id: true, nom: true, codi_alumne: true }
+                    select: datosClaseAdmin
                 });
                 res.status(201).json({ clase });
                 return;

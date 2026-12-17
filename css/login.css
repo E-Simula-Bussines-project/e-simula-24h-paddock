@@ -33,10 +33,4 @@
 .acceso-clase .identidad span{display:grid;min-width:0;overflow-wrap:anywhere}
 .acceso-clase .identidad small{color:#626c7b}
 .acceso-clase #logout{width:auto;padding:5px 0;color:#a60c22;background:transparent;font-size:13px;text-align:left}
-.acceso-clase .listado-clases{margin-top:24px}
-.acceso-clase .listado-clases h2{font-size:17px;margin:0 0 6px}
-.acceso-clase .listado-clases p,.acceso-clase #estado{margin:0}
-.acceso-clase .listado-clases ul{list-style:none;padding:0;margin:0}
-.acceso-clase .listado-clases li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e1e4eb;padding:10px 0}
-.acceso-clase .listado-clases code{background:#f1f3f6;color:#242c3a;border-radius:6px;padding:4px 8px;letter-spacing:.08em;font-weight:700}
-.acceso-clase .mensaje-clases{margin:12px 0 0}
+.acceso-clase #estado{margin:0}

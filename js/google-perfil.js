@@ -1,10 +1,8 @@
 (function () {
     const estado = document.querySelector('#estado');
     const inscripcion = document.querySelector('#inscripcion');
-    const administracion = document.querySelector('#administracion');
     const cuenta = document.querySelector('#cuenta');
     const formularioInscripcion = document.querySelector('#formularioInscripcion');
-    const formularioClase = document.querySelector('#formularioClase');
     const api = (ruta) => new URL('api/auth/' + ruta, document.baseURI).href;
     const login = () => location.replace(new URL('pages/login.html', document.baseURI).href);
     async function enviarFormulario(ruta, datos, formulario, mensaje, alCompletar) {
@@ -23,7 +21,7 @@
                 const datosError = await respuesta.json().catch(() => null);
                 throw new Error(datosError?.error || 'No se pudo completar la petición.');
             }
-            await alCompletar(respuesta);
+            alCompletar();
         }
         catch (error) {
             mensaje.textContent = error instanceof Error ? error.message : 'No se pudo completar la petición.';
@@ -33,26 +31,6 @@
             boton.disabled = false;
         }
     }
-    async function cargarClases() {
-        const resultado = await fetch(api('clases'), { cache: 'no-store' });
-        if (resultado.status === 401)
-            return login();
-        if (!resultado.ok)
-            throw new Error('No se pudieron cargar las clases.');
-        const { clases } = await resultado.json();
-        const lista = document.querySelector('#listaClases');
-        lista.replaceChildren();
-        for (const clase of clases) {
-            const fila = document.createElement('li');
-            const nombre = document.createElement('span');
-            nombre.textContent = clase.nom;
-            const codigo = document.createElement('code');
-            codigo.textContent = clase.codi_alumne;
-            fila.append(nombre, codigo);
-            lista.append(fila);
-        }
-        document.querySelector('#sinClases').hidden = clases.length > 0;
-    }
     async function cargarCuenta() {
         try {
             const res = await fetch(api('me'), { cache: 'no-store' });
@@ -61,6 +39,11 @@
             if (!res.ok)
                 throw new Error('No se ha podido comprobar la sesión.');
             const { usuario } = await res.json();
+            // Las cuentas de administración tienen su propia página de gestión.
+            if (usuario.rol === 'admin') {
+                location.replace(new URL('pages/administracion-clases.html', document.baseURI).href);
+                return;
+            }
             document.querySelector('#nombre').textContent = usuario.nombre;
             document.querySelector('#email').textContent = usuario.email || '';
             const foto = document.querySelector('#foto');
@@ -70,13 +53,7 @@
             }
             document.querySelector('#pieCuenta').hidden = false;
             estado.hidden = true;
-            // Cada cuenta ve solo el paso que le corresponde.
-            if (usuario.rol === 'admin') {
-                administracion.hidden = false;
-                // El listado vuelve a consultar los códigos guardados y también funciona tras recargar.
-                await cargarClases();
-            }
-            else if (!usuario.clase) {
+            if (!usuario.clase) {
                 inscripcion.hidden = false;
             }
             else {
@@ -97,23 +74,6 @@
         const mensaje = document.querySelector('#mensajeInscripcion');
         // Entramos en el simulador únicamente cuando el servidor confirma la inscripción.
         void enviarFormulario('inscripcion-clase', { codigo }, formularioInscripcion, mensaje, abrirSimulador);
-    });
-    formularioClase.addEventListener('submit', evento => {
-        evento.preventDefault();
-        const nombre = formularioClase.querySelector('#nombreClase').value.trim();
-        const mensaje = document.querySelector('#mensajeClase');
-        void enviarFormulario('clases', { nombre }, formularioClase, mensaje, async (respuesta) => {
-            const { clase } = await respuesta.json();
-            formularioClase.reset();
-            mensaje.textContent = 'Código de ' + clase.nom + ': ' + clase.codi_alumne;
-            mensaje.hidden = false;
-            try {
-                await cargarClases();
-            }
-            catch {
-                mensaje.textContent += '. Recarga la página para actualizar el listado.';
-            }
-        });
     });
     document.querySelector('#logout').addEventListener('click', async () => {
         try {

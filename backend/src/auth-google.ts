@@ -159,6 +159,7 @@ export function authGoogle(clientId: string, origin: string) {
     });
     async function protegerPantallas(req: Request, res: Response, next: NextFunction) {
         const pagina = req.path.toLowerCase();
+        const panelAdmin = pagina === '/pages/administracion-clases.html';
         // La pantalla de inscripción debe seguir accesible aunque el alumno todavía no tenga clase.
         if (pagina === '/pages/google-perfil.html' ||
             (pagina !== '/index.html' && !pagina.startsWith('/pages/'))) {
@@ -168,7 +169,8 @@ export function authGoogle(clientId: string, origin: string) {
 
         const usuario = sesion(req);
         if (!usuario) {
-            next();
+            if (panelAdmin) res.redirect('/pages/login.html');
+            else next();
             return;
         }
 
@@ -178,7 +180,8 @@ export function authGoogle(clientId: string, origin: string) {
         if (!perfil) {
             cerrarSesion(req, res);
             res.redirect('/pages/login.html');
-        } else if (perfil.rols.length === 0 && !perfil.classe) {
+        } else if (perfil.rols.length === 0 && (panelAdmin || !perfil.classe)) {
+            // Aunque se conozca la dirección, el panel requiere un rol de administrador.
             res.redirect('/pages/google-perfil.html');
         } else {
             next();
