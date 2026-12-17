@@ -56,11 +56,10 @@ app.use(express.json({ limit: "16kb" }));
 
 // 3. AUTENTICACIÓN CON GOOGLE
 
-// Reutilizar las rutas de autenticación existentes.
-app.use(
-  "/api/auth",
-  authGoogle(googleClientId, ORIGIN)
-);
+// Las rutas de Google y la comprobación de acceso comparten la misma sesión.
+const auth = authGoogle(googleClientId, ORIGIN);
+app.use("/api/auth", auth.router);
+app.use(auth.protegerPantallas);
 
 
 // 4. API DEL BACKEND

@@ -1,0 +1,130 @@
+import { randomInt } from 'node:crypto';
+import type { Request, Response, Router } from 'express';
+import { Prisma } from './generated/prisma/client.js';
+import { prisma } from './db.js';
+
+const caracteresCodigo = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generarCodigo() {
+    // Se excluyen caracteres que pueden confundirse al copiar el código.
+    return Array.from({ length: 6 }, () => caracteresCodigo[randomInt(caracteresCodigo.length)]).join('');
+}
+
+type Cuenta = { id: number; admin: boolean };
+
+export function registrarRutasClases(
+    router: Router,
+    obtenerCuenta: (req: Request) => Promise<Cuenta | null>
+) {
+    async function exigirAdministrador(req: Request, res: Response) {
+        const cuenta = await obtenerCuenta(req);
+        if (!cuenta) {
+            res.status(401).json({ error: 'Inicia sesión con Google.' });
+            return null;
+        }
+        // El permiso se comprueba en el servidor aunque el botón solo sea visible para el admin.
+        if (!cuenta.admin) {
+            res.status(403).json({ error: 'Solo un administrador puede gestionar clases.' });
+            return null;
+        }
+        return cuenta;
+    }
+
+    router.get('/clases', async (req, res) => {
+        if (!await exigirAdministrador(req, res)) return;
+
+        const clases = await prisma.classe.findMany({
+            orderBy: { nom: 'asc' },
+            select: { id: true, nom: true, codi_alumne: true }
+        });
+        res.json({ clases });
+    });
+
+    router.post('/clases', async (req, res) => {
+        const admin = await exigirAdministrador(req, res);
+        if (!admin) return;
+
+        const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : '';
+        if (!nombre || nombre.length > 100) {
+            res.status(400).json({ error: 'Introduce un nombre de clase de hasta 100 caracteres.' });
+            return;
+        }
+
+        // Por ahora E-SIMULA está configurado para un único centro.
+        const centros = await prisma.centre.findMany({ take: 2, select: { id: true } });
+        if (centros.length !== 1) {
+            res.status(409).json({ error: 'Debe haber exactamente un centro configurado.' });
+            return;
+        }
+
+        for (let intento = 0; intento < 5; intento++) {
+            const codigoAlumno = generarCodigo();
+            const codigoProfesor = generarCodigo();
+            if (codigoAlumno === codigoProfesor) continue;
+
+            try {
+                const clase = await prisma.classe.create({
+                    data: {
+                        nom: nombre,
+                        codi_alumne: codigoAlumno,
+                        // El esquema exige los dos códigos; la respuesta solo comparte el del alumnado.
+                        codi_professor: codigoProfesor,
+                        centre_id: centros[0].id,
+                        creada_per: admin.id
+                    },
+                    select: { id: true, nom: true, codi_alumne: true }
+                });
+                res.status(201).json({ clase });
+                return;
+            } catch (error) {
+                // Si la base de datos detecta un código repetido, se prueban otros.
+                if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
+                    throw error;
+                }
+            }
+        }
+
+        res.status(503).json({ error: 'No se pudo generar un código. Inténtalo otra vez.' });
+    });
+
+    router.post('/inscripcion-clase', async (req, res) => {
+        const cuenta = await obtenerCuenta(req);
+        if (!cuenta) {
+            res.status(401).json({ error: 'Inicia sesión con Google para unirte a una clase.' });
+            return;
+        }
+        if (cuenta.admin) {
+            res.status(403).json({ error: 'La inscripción por código es para el alumnado.' });
+            return;
+        }
+
+        const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.trim() : '';
+        if (!codigo) {
+            res.status(400).json({ error: 'Introduce el código de tu clase.' });
+            return;
+        }
+
+        const select = { id: true } as const;
+        // La búsqueda exacta conserva los códigos antiguos; los nuevos admiten minúsculas.
+        const clase = await prisma.classe.findUnique({ where: { codi_alumne: codigo }, select })
+            ?? (codigo !== codigo.toUpperCase()
+                ? await prisma.classe.findUnique({ where: { codi_alumne: codigo.toUpperCase() }, select })
+                : null);
+
+        if (!clase) {
+            res.status(404).json({ error: 'Ese código no corresponde a ninguna clase.' });
+            return;
+        }
+
+        // El filtro classe_id evita que un segundo código cambie una inscripción existente.
+        const resultado = await prisma.usuari.updateMany({
+            where: { id: cuenta.id, classe_id: null },
+            data: { classe_id: clase.id }
+        });
+        if (resultado.count === 0) {
+            res.status(409).json({ error: 'Ya estás inscrito en una clase.' });
+            return;
+        }
+        res.status(204).end();
+    });
+}

@@ -19,3 +19,24 @@
 @media(max-height:600px){.login-page{justify-content:flex-start}}
 
 .login-page .demo{display:block;text-align:left}.login-page .demo .quick-login{width:100%}.login-page input{font-weight:400}
+
+.acceso-clase>.shell{width:min(510px,100%)}
+.acceso-clase .card{padding:clamp(22px,6vw,36px);border-top:4px solid #c40e27}
+.acceso-clase h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.035em;margin:0 0 8px;line-height:1.13}
+.acceso-clase section>p{margin:0 0 22px}
+.acceso-clase .codigo-clase{font:700 21px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;padding:14px}
+.acceso-clase .codigo-clase::placeholder{color:#697282;font-weight:500}
+.acceso-clase button:disabled{opacity:.65;cursor:wait}
+.acceso-clase .pie-cuenta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #e1e4eb;margin-top:24px;padding-top:16px}
+.acceso-clase .identidad{display:flex;align-items:center;gap:8px;min-width:0}
+.acceso-clase .identidad img{border-radius:50%;object-fit:cover;flex:none}
+.acceso-clase .identidad span{display:grid;min-width:0;overflow-wrap:anywhere}
+.acceso-clase .identidad small{color:#626c7b}
+.acceso-clase #logout{width:auto;padding:5px 0;color:#a60c22;background:transparent;font-size:13px;text-align:left}
+.acceso-clase .listado-clases{margin-top:24px}
+.acceso-clase .listado-clases h2{font-size:17px;margin:0 0 6px}
+.acceso-clase .listado-clases p,.acceso-clase #estado{margin:0}
+.acceso-clase .listado-clases ul{list-style:none;padding:0;margin:0}
+.acceso-clase .listado-clases li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e1e4eb;padding:10px 0}
+.acceso-clase .listado-clases code{background:#f1f3f6;color:#242c3a;border-radius:6px;padding:4px 8px;letter-spacing:.08em;font-weight:700}
+.acceso-clase .mensaje-clases{margin:12px 0 0}

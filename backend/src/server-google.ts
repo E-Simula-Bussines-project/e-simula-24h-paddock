@@ -17,9 +17,12 @@ if (!clientId || !clientId.endsWith('.apps.googleusercontent.com')) {
 }
 const port = Number(process.env.PORT ?? 3000);
 const origin = process.env.APP_ORIGIN || `http://localhost:${port}`;
-const host = process.env.HOST || process.env.IP || 'localhost';const app = express();
+const host = process.env.HOST || process.env.IP || 'localhost';
+const app = express();
 app.use(express.json({ limit: '16kb' }));
-app.use('/api/auth', authGoogle(clientId, origin));
+const auth = authGoogle(clientId, origin);
+app.use('/api/auth', auth.router);
+app.use(auth.protegerPantallas);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/', (_req, res) => res.redirect('/pages/login.html'));
 app.get('/js/pwa.js', (_req, res) => res.type('application/javascript').send(''));
