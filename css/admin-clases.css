@@ -1,0 +1,70 @@
+:root{
+    color-scheme:light;
+    --fondo:#eef1f5;
+    --superficie:#fff;
+    --texto:#171e2b;
+    --secundario:#526075;
+    --linea:#d9dfe8;
+    --oscuro:#171e2b;
+    --rojo:#c40e27;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #bf1630;outline-offset:3px}
+.cabecera-admin{min-height:74px;padding:12px clamp(16px,4vw,36px);background:var(--oscuro);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cabecera-admin img{display:block;width:clamp(134px,22vw,204px);height:auto}
+.cuenta-admin{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}
+.cuenta-admin span{font-size:.875rem;overflow-wrap:anywhere}
+.boton-secundario{background:#242d3d;color:#fff;border:1px solid #5b6679;border-radius:8px;padding:8px 12px;min-height:40px;flex-shrink:0}
+.estructura-admin{min-height:calc(100dvh - 74px);display:grid;grid-template-columns:208px minmax(0,1fr)}
+.menu-admin{background:var(--oscuro);color:#fff;padding:24px 16px}
+.menu-admin p{color:#bac5d5;font-size:.81rem;font-weight:650;margin:0 12px 12px}
+.menu-admin a{display:block;border-radius:8px;padding:11px 12px;background:#303b50;font-weight:700}
+.contenido-admin{width:100%;max-width:1370px;padding:clamp(20px,4vw,44px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
+.descripcion{margin:8px 0 24px;color:var(--secundario);max-width:62ch}
+.paneles-admin{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.tarjeta-admin{background:var(--superficie);border:1px solid var(--linea);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.tarjeta-admin h2{font-size:1.1rem;margin-bottom:16px}
+.tarjeta-admin form{display:grid;gap:10px}
+.tarjeta-admin label{font-weight:650;font-size:.88rem}
+.tarjeta-admin input{padding:10px 12px;width:100%;min-height:44px;border:1px solid #aeb9ca;border-radius:7px;background:#fff;color:var(--texto)}
+.boton-primario{background:var(--rojo);color:#fff;border:0;border-radius:7px;min-height:44px;padding:9px 12px;font-weight:700}
+.boton-primario:disabled{opacity:.65;cursor:wait}
+#avisoCreacion,#avisoPagina,.aviso-copia{color:var(--secundario);font-size:.875rem}
+.lista-clases{list-style:none;padding:0;margin:0}
+.clase{padding:14px 0;border-top:1px solid var(--linea)}
+.clase:last-child{padding-bottom:0}
+.clase h3{font-size:1rem;margin-bottom:9px;overflow-wrap:anywhere}
+.codigos-clase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.codigo-clase{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px;border-radius:8px;background:#f1f4f8}
+.codigo-clase>span{width:100%;color:var(--secundario);font-size:.81rem}
+.codigo-clase code{font:700 .94rem ui-monospace,monospace;letter-spacing:.045em;overflow-wrap:anywhere}
+.boton-copiar{background:#fff;border:1px solid #afbac9;color:var(--texto);border-radius:6px;padding:4px 8px;font-size:.77rem;min-height:32px}
+.aviso-copia{margin-top:7px}
+@media(max-width:940px){.paneles-admin{grid-template-columns:1fr}}
+@media(max-width:680px){
+    .estructura-admin{display:block}
+    .menu-admin{display:flex;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid #4a566a}
+    .menu-admin p{margin:0}
+    .menu-admin a{padding:6px 10px}
+    .cuenta-admin span{display:none}
+}
+@media(max-width:380px){.codigos-clase{grid-template-columns:1fr}}
+.cabecera-clase{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.cabecera-clase h3{margin:0}
+.boton-eliminar,.boton-cancelar{background:#fff;border:1px solid var(--linea);color:var(--texto);border-radius:7px;min-height:40px;padding:6px 12px}
+.boton-eliminar{color:#a4142a;font-weight:650;flex:none}
+.boton-eliminar:hover{background:#fff3f5;border-color:#e0a6af}
+.dialogo-admin{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--linea);border-radius:12px;padding:clamp(18px,4vw,27px);color:var(--texto);background:#fff}
+.dialogo-admin::backdrop{background:#111826aa}
+.dialogo-admin h2{margin-bottom:10px;font-size:1.3rem}
+.dialogo-admin p+p{margin-top:8px}
+#ayudaEliminar{color:var(--secundario);font-size:.875rem}
+#avisoEliminar{color:#a4142a;font-size:.875rem}
+.dialogo-admin form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}

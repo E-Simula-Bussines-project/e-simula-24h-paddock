@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes } from 'node:crypto';
 import { prisma } from './db.js';
+import { registrarRutasClases } from './clases.js';
 
 const SESSION_MS = 60 * 60 * 1000;
 const NONCE_MS = 10 * 60 * 1000;
@@ -12,8 +13,28 @@ type UsuarioGoogle = {
     nombre: string;
     email: string;
     foto: string | null;
-    rol: 'alumno';
 };
+
+// La clase, el equipo y el rol se leen de PostgreSQL para reflejar los cambios de asignación.
+const seleccionPerfil = {
+    id: true,
+    classe: { select: { nom: true } },
+    equip: { select: { nom: true } },
+    rols: { where: { rol: { nom: 'admin' } }, select: { rol_id: true } }
+} as const;
+
+function buscarPerfil(googleId: string) {
+    return prisma.usuari.findUnique({ where: { google_id: googleId }, select: seleccionPerfil });
+}
+
+function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
+    return {
+        ...usuario,
+        rol: perfil.rols.length > 0 ? 'admin' : 'alumno',
+        clase: perfil.classe?.nom ?? null,
+        equipo: perfil.equip?.nom ?? null
+    };
+}
 
 export function authGoogle(clientId: string, origin: string) {
     const router = Router();
@@ -84,7 +105,7 @@ export function authGoogle(clientId: string, origin: string) {
                 return;
             }
             // El identificador de Google permite actualizar la cuenta existente cuando el usuario vuelve a entrar.
-            await prisma.usuari.upsert({
+            const perfil = await prisma.usuari.upsert({
                 where: { google_id: datos.sub },
                 create: {
                     google_id: datos.sub,
@@ -94,22 +115,22 @@ export function authGoogle(clientId: string, origin: string) {
                 },
                 update: {
                     nom: datos.name || datos.email,
-                     foto_url: datos.picture || null
-                }
+                    foto_url: datos.picture || null
+                },
+                select: seleccionPerfil
             });
             const usuario: UsuarioGoogle = {
                 googleId: datos.sub,
                 nombre: datos.name || datos.email,
                 email: datos.email,
-                foto: datos.picture || null,
-                rol: 'alumno'
+                foto: datos.picture || null
             };
             cerrarSesion(req, res);
             const id = randomBytes(32).toString('hex');
             sesiones.set(id, { usuario, expira: Date.now() + SESSION_MS });
             // La cookie guarda el identificador de la sesión. Los datos de la cuenta quedan en el servidor.
             res.cookie(sessionName, id, { ...cookie, maxAge: SESSION_MS });
-            res.json({ usuario });
+            res.json({ usuario: datosPerfil(usuario, perfil) });
         } catch {
             res.status(401).json({ error: 'Google no ha podido verificar tu identidad. Recarga e inténtalo otra vez.' });
         }
@@ -117,38 +138,55 @@ export function authGoogle(clientId: string, origin: string) {
 
     router.get('/me', async (req, res) => {
         const usuario = sesion(req);
-        if (!usuario) {
+        const perfil = usuario && await buscarPerfil(usuario.googleId);
+        if (!usuario || !perfil) {
+            cerrarSesion(req, res);
             res.status(401).json({ error: 'No has iniciat sessió.' });
             return;
         }
+        res.json({ usuario: datosPerfil(usuario, perfil) });
+    });
 
-        // La clase y el equipo se consultan en cada petición para reflejar los cambios de asignación.
-        const perfil = await prisma.usuari.findUnique({
-            where: { google_id: usuario.googleId },
-            select: {
-                classe: { select: { nom: true } },
-                equip: { select: { nom: true } }
-            }
-        });
-
-        if (!perfil) {
-            cerrarSesion(req, res);
-            res.status(401).json({ error: 'No has iniciado sesión.' });
-            return;
-        }
-
-        res.json({
-            usuario: {
-                ...usuario,
-                clase: perfil.classe?.nom ?? null,
-                equipo: perfil.equip?.nom ?? null
-            }
-        });
+    registrarRutasClases(router, async req => {
+        const usuario = sesion(req);
+        const perfil = usuario && await buscarPerfil(usuario.googleId);
+        return perfil ? { id: perfil.id, admin: perfil.rols.length > 0 } : null;
     });
 
     router.post('/logout', (req, res) => {
         cerrarSesion(req, res);
         res.status(204).end();
     });
-    return router;
+    async function protegerPantallas(req: Request, res: Response, next: NextFunction) {
+        const pagina = req.path.toLowerCase();
+        const panelAdmin = pagina === '/pages/administracion-clases.html';
+        // La pantalla de inscripción debe seguir accesible aunque el alumno todavía no tenga clase.
+        if (pagina === '/pages/google-perfil.html' ||
+            (pagina !== '/index.html' && !pagina.startsWith('/pages/'))) {
+            next();
+            return;
+        }
+
+        const usuario = sesion(req);
+        if (!usuario) {
+            if (panelAdmin) res.redirect('/pages/login.html');
+            else next();
+            return;
+        }
+
+        // Una URL directa no permite saltarse el paso de inscripción de Google.
+        const perfil = await buscarPerfil(usuario.googleId);
+        res.setHeader('Cache-Control', 'no-store');
+        if (!perfil) {
+            cerrarSesion(req, res);
+            res.redirect('/pages/login.html');
+        } else if (perfil.rols.length === 0 && (panelAdmin || !perfil.classe)) {
+            // Aunque se conozca la dirección, el panel requiere un rol de administrador.
+            res.redirect('/pages/google-perfil.html');
+        } else {
+            next();
+        }
+    }
+
+    return { router, protegerPantallas };
 }
