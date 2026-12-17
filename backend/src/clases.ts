@@ -89,6 +89,42 @@ export function registrarRutasClases(
         res.status(503).json({ error: 'No se pudo generar un código. Inténtalo otra vez.' });
     });
 
+    router.delete('/clases/:id', async (req, res) => {
+        if (!await exigirAdministrador(req, res)) return;
+
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
+            res.status(400).json({ error: 'El identificador de clase no es válido.' });
+            return;
+        }
+
+        const resultado = await prisma.$transaction(async tx => {
+            // Bloqueamos la clase mientras comprobamos si tiene alumnos o partidas.
+            const clases = await tx.$queryRaw<{ id: number }[]>`SELECT id FROM public.classe WHERE id = ${id} FOR UPDATE`;
+            if (!clases.length) return 'no-existe';
+
+            const vinculada = await tx.classe.findFirst({
+                where: {
+                    id,
+                    OR: [{ alumnes: { some: {} } }, { partides: { some: {} } }]
+                },
+                select: { id: true }
+            });
+            if (vinculada) return 'en-uso';
+
+            await tx.classe.delete({ where: { id } });
+            return 'eliminada';
+        });
+
+        if (resultado === 'no-existe') {
+            res.status(404).json({ error: 'La clase ya no existe.' });
+        } else if (resultado === 'en-uso') {
+            res.status(409).json({ error: 'No se puede eliminar una clase con alumnos inscritos o partidas.' });
+        } else {
+            res.status(204).end();
+        }
+    });
+
     router.post('/inscripcion-clase', async (req, res) => {
         const cuenta = await obtenerCuenta(req);
         if (!cuenta) {
@@ -119,14 +155,23 @@ export function registrarRutasClases(
         }
 
         // El filtro classe_id evita que un segundo código cambie una inscripción existente.
-        const resultado = await prisma.usuari.updateMany({
-            where: { id: cuenta.id, classe_id: null },
-            data: { classe_id: clase.id }
-        });
-        if (resultado.count === 0) {
-            res.status(409).json({ error: 'Ya estás inscrito en una clase.' });
-            return;
+        try {
+            const resultado = await prisma.usuari.updateMany({
+                where: { id: cuenta.id, classe_id: null },
+                data: { classe_id: clase.id }
+            });
+            if (resultado.count === 0) {
+                res.status(409).json({ error: 'Ya estás inscrito en una clase.' });
+                return;
+            }
+            res.status(204).end();
+        } catch (error) {
+            // La clase pudo eliminarse entre la búsqueda del código y la inscripción.
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+                res.status(404).json({ error: 'Ese código no corresponde a ninguna clase.' });
+                return;
+            }
+            throw error;
         }
-        res.status(204).end();
     });
 }

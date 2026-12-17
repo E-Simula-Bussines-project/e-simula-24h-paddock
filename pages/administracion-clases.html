@@ -52,7 +52,10 @@
 
     <template id="plantillaClase">
         <li class="clase">
-            <h3 data-nombre></h3>
+            <div class="cabecera-clase">
+                <h3 data-nombre></h3>
+                <button class="boton-eliminar" type="button" data-eliminar>Eliminar</button>
+            </div>
             <div class="codigos-clase">
                 <div class="codigo-clase">
                     <span>Alumnado</span>
@@ -68,6 +71,16 @@
             <p class="aviso-copia" data-aviso-copia role="status" hidden></p>
         </li>
     </template>
+    <dialog id="dialogoEliminar" class="dialogo-admin" aria-labelledby="tituloEliminar" aria-describedby="ayudaEliminar">
+        <h2 id="tituloEliminar">Eliminar clase</h2>
+        <p>Vas a eliminar <strong id="nombreEliminar"></strong> y sus códigos.</p>
+        <p id="ayudaEliminar">Solo se pueden eliminar las clases sin alumnos inscritos ni partidas.</p>
+        <p id="avisoEliminar" role="status" hidden></p>
+        <form id="formularioEliminar">
+            <button type="button" class="boton-cancelar" id="cancelarEliminar" autofocus>Cancelar</button>
+            <button type="submit" class="boton-primario" id="confirmarEliminar">Eliminar clase</button>
+        </form>
+    </dialog>
     <script src="js/adminClases.js"></script>
 </body>
 </html>

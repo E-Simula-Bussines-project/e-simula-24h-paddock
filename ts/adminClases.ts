@@ -1,5 +1,5 @@
 (function () {
-    type Clase = { nom: string; codi_alumne: string; codi_professor: string };
+    type Clase = { id: number; nom: string; codi_alumne: string; codi_professor: string };
 
     const formulario = document.querySelector<HTMLFormElement>('#formularioClase')!;
     const nombreClase = document.querySelector<HTMLInputElement>('#nombreClase')!;
@@ -10,6 +10,12 @@
     const lista = document.querySelector<HTMLUListElement>('#listaClases')!;
     const sinClases = document.querySelector<HTMLElement>('#sinClases')!;
     const plantilla = document.querySelector<HTMLTemplateElement>('#plantillaClase')!;
+    const dialogoEliminar = document.querySelector<HTMLDialogElement>('#dialogoEliminar')!;
+    const formularioEliminar = document.querySelector<HTMLFormElement>('#formularioEliminar')!;
+    const avisoEliminar = document.querySelector<HTMLElement>('#avisoEliminar')!;
+    const cancelarEliminar = document.querySelector<HTMLButtonElement>('#cancelarEliminar')!;
+    const confirmarEliminar = document.querySelector<HTMLButtonElement>('#confirmarEliminar')!;
+    let claseSeleccionada: { clase: Clase; fila: HTMLLIElement } | undefined;
 
     function mostrarAviso(aviso: HTMLElement, mensaje: string) {
         aviso.textContent = mensaje;
@@ -38,6 +44,16 @@
         fila.querySelector('[data-nombre]')!.textContent = clase.nom;
         fila.querySelector('[data-codigo-alumno]')!.textContent = clase.codi_alumne;
         fila.querySelector('[data-codigo-profesor]')!.textContent = clase.codi_professor;
+
+        const eliminar = fila.querySelector<HTMLButtonElement>('[data-eliminar]')!;
+        const elemento = fila.querySelector<HTMLLIElement>('li')!;
+        eliminar.setAttribute('aria-label', 'Eliminar clase ' + clase.nom);
+        eliminar.addEventListener('click', () => {
+            claseSeleccionada = { clase, fila: elemento };
+            document.querySelector<HTMLElement>('#nombreEliminar')!.textContent = clase.nom;
+            avisoEliminar.hidden = true;
+            dialogoEliminar.showModal();
+        });
 
         const aviso = fila.querySelector<HTMLElement>('[data-aviso-copia]')!;
         // Los dos códigos se comparten por separado; cada botón copia solo el suyo.
@@ -103,6 +119,37 @@
             mostrarAviso(avisoCreacion, error instanceof Error ? error.message : 'No se pudo crear la clase.');
         } finally {
             botonCrear.disabled = false;
+        }
+    });
+
+    cancelarEliminar.addEventListener('click', () => dialogoEliminar.close());
+    dialogoEliminar.addEventListener('cancel', evento => {
+        if (confirmarEliminar.disabled) evento.preventDefault();
+    });
+    dialogoEliminar.addEventListener('close', () => { claseSeleccionada = undefined; });
+
+    formularioEliminar.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        if (!claseSeleccionada || confirmarEliminar.disabled) return;
+
+        const { clase, fila } = claseSeleccionada;
+        confirmarEliminar.disabled = true;
+        cancelarEliminar.disabled = true;
+        avisoEliminar.hidden = true;
+
+        try {
+            const respuesta = await consultar('clases/' + clase.id, { method: 'DELETE' });
+            if (!respuesta) return;
+            dialogoEliminar.close();
+            fila.remove();
+            sinClases.hidden = lista.children.length > 0;
+            mostrarAviso(avisoPagina, 'Clase eliminada: ' + clase.nom + '.');
+            nombreClase.focus();
+        } catch (error) {
+            mostrarAviso(avisoEliminar, error instanceof Error ? error.message : 'No se pudo eliminar la clase.');
+        } finally {
+            confirmarEliminar.disabled = false;
+            cancelarEliminar.disabled = false;
         }
     });
 

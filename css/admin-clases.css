@@ -56,3 +56,15 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
     .cuenta-admin span{display:none}
 }
 @media(max-width:380px){.codigos-clase{grid-template-columns:1fr}}
+.cabecera-clase{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.cabecera-clase h3{margin:0}
+.boton-eliminar,.boton-cancelar{background:#fff;border:1px solid var(--linea);color:var(--texto);border-radius:7px;min-height:40px;padding:6px 12px}
+.boton-eliminar{color:#a4142a;font-weight:650;flex:none}
+.boton-eliminar:hover{background:#fff3f5;border-color:#e0a6af}
+.dialogo-admin{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--linea);border-radius:12px;padding:clamp(18px,4vw,27px);color:var(--texto);background:#fff}
+.dialogo-admin::backdrop{background:#111826aa}
+.dialogo-admin h2{margin-bottom:10px;font-size:1.3rem}
+.dialogo-admin p+p{margin-top:8px}
+#ayudaEliminar{color:var(--secundario);font-size:.875rem}
+#avisoEliminar{color:#a4142a;font-size:.875rem}
+.dialogo-admin form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}

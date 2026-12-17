@@ -8,6 +8,12 @@
     const lista = document.querySelector('#listaClases');
     const sinClases = document.querySelector('#sinClases');
     const plantilla = document.querySelector('#plantillaClase');
+    const dialogoEliminar = document.querySelector('#dialogoEliminar');
+    const formularioEliminar = document.querySelector('#formularioEliminar');
+    const avisoEliminar = document.querySelector('#avisoEliminar');
+    const cancelarEliminar = document.querySelector('#cancelarEliminar');
+    const confirmarEliminar = document.querySelector('#confirmarEliminar');
+    let claseSeleccionada;
     function mostrarAviso(aviso, mensaje) {
         aviso.textContent = mensaje;
         aviso.hidden = false;
@@ -33,6 +39,15 @@
         fila.querySelector('[data-nombre]').textContent = clase.nom;
         fila.querySelector('[data-codigo-alumno]').textContent = clase.codi_alumne;
         fila.querySelector('[data-codigo-profesor]').textContent = clase.codi_professor;
+        const eliminar = fila.querySelector('[data-eliminar]');
+        const elemento = fila.querySelector('li');
+        eliminar.setAttribute('aria-label', 'Eliminar clase ' + clase.nom);
+        eliminar.addEventListener('click', () => {
+            claseSeleccionada = { clase, fila: elemento };
+            document.querySelector('#nombreEliminar').textContent = clase.nom;
+            avisoEliminar.hidden = true;
+            dialogoEliminar.showModal();
+        });
         const aviso = fila.querySelector('[data-aviso-copia]');
         // Los dos códigos se comparten por separado; cada botón copia solo el suyo.
         for (const [selector, tipo, codigo] of [
@@ -100,6 +115,38 @@
         }
         finally {
             botonCrear.disabled = false;
+        }
+    });
+    cancelarEliminar.addEventListener('click', () => dialogoEliminar.close());
+    dialogoEliminar.addEventListener('cancel', evento => {
+        if (confirmarEliminar.disabled)
+            evento.preventDefault();
+    });
+    dialogoEliminar.addEventListener('close', () => { claseSeleccionada = undefined; });
+    formularioEliminar.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        if (!claseSeleccionada || confirmarEliminar.disabled)
+            return;
+        const { clase, fila } = claseSeleccionada;
+        confirmarEliminar.disabled = true;
+        cancelarEliminar.disabled = true;
+        avisoEliminar.hidden = true;
+        try {
+            const respuesta = await consultar('clases/' + clase.id, { method: 'DELETE' });
+            if (!respuesta)
+                return;
+            dialogoEliminar.close();
+            fila.remove();
+            sinClases.hidden = lista.children.length > 0;
+            mostrarAviso(avisoPagina, 'Clase eliminada: ' + clase.nom + '.');
+            nombreClase.focus();
+        }
+        catch (error) {
+            mostrarAviso(avisoEliminar, error instanceof Error ? error.message : 'No se pudo eliminar la clase.');
+        }
+        finally {
+            confirmarEliminar.disabled = false;
+            cancelarEliminar.disabled = false;
         }
     });
     document.querySelector('#cerrarSesion').addEventListener('click', async () => {
