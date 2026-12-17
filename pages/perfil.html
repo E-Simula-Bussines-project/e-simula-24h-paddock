@@ -41,7 +41,18 @@
 </dialog>
 <div id="toast" role="status"></div>
 
-<script src="js/perfil.js"></script>
-
-<script src="js/cliente.js"></script><script src="js/menu.js"></script><script src="js/pwa.js"></script></body>
+<template id="plantillaPerfilAlumno">
+  <section class="card" aria-labelledby="nombrePerfilAlumno">
+    <div class="prof">
+      <div class="avatar"><img id="fotoPerfilAlumno" alt=""></div>
+      <h2 id="nombrePerfilAlumno"></h2>
+    </div>
+    <dl>
+      <dt>Correo</dt>
+      <dd id="correoPerfilAlumno"></dd>
+    </dl>
+  </section>
+</template>
+<script src="js/perfilAlumno.js"></script>
+</body>
 </html>
