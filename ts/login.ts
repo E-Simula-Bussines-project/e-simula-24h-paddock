@@ -33,6 +33,7 @@
         googleError.hidden = false;
     }
 
+    // La credencial de Google se envía al servidor para que compruebe la identidad.
     async function entrarConGoogle(respuesta: { credential: string }) {
         try {
             const res = await fetch(api('google'), {
@@ -47,6 +48,7 @@
         }
     }
 
+    // Se comprueba si ya existe una sesión y se pide la configuración del botón de Google.
     async function iniciarGoogle() {
         try {
             const sesion = await fetch(api('me'), { cache: 'no-store' });

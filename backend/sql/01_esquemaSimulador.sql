@@ -20,6 +20,7 @@ CREATE TABLE public.usuari (
     foto_url TEXT
 );
 
+-- La clave primaria evita asignar el mismo rol dos veces al mismo usuario.
 CREATE TABLE public.usuari_rol (
     usuari_id INT NOT NULL REFERENCES public.usuari(id) ON DELETE CASCADE,
     rol_id INT NOT NULL REFERENCES public.rol(id) ON DELETE RESTRICT,
@@ -107,6 +108,7 @@ BEGIN
 END;
 $$;
 
+-- La comprobación se ejecuta al terminar la transacción para permitir crear y asignar el equipo en el mismo paso.
 CREATE CONSTRAINT TRIGGER equip_amb_membres
 AFTER INSERT OR UPDATE OF id ON public.equip
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW

@@ -22,6 +22,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 // GET api/centres per consultar tots els centres de PostgreSQL
+// Esta ruta de prueba devuelve el identificador y el nombre de cada centro.
 app.get("/api/centres", async (_req, res) => {
   try {
     const centres = await prisma.centre.findMany({

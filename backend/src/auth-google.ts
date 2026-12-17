@@ -18,6 +18,7 @@ type UsuarioGoogle = {
 export function authGoogle(clientId: string, origin: string) {
     const router = Router();
     const google = new OAuth2Client(clientId);
+    // Las sesiones duran una hora y se pierden al reiniciar el servidor.
     const sesiones = new Map<string, { usuario: UsuarioGoogle; expira: number }>();
     const nonces = new Map<string, number>();
     const cookie = { httpOnly: true, sameSite: 'lax' as const, secure: origin.startsWith('https:'), path: '/' };
@@ -59,6 +60,7 @@ export function authGoogle(clientId: string, origin: string) {
     router.get('/config', (req, res) => {
         const anterior = leerCookie(req, nonceName);
         if (anterior) nonces.delete(anterior);
+        // Este valor se utiliza una sola vez para comprobar que la credencial pertenece al intento de inicio de sesión.
         const nonce = randomBytes(32).toString('hex');
         nonces.set(nonce, Date.now() + NONCE_MS);
         res.cookie(nonceName, nonce, { ...cookie, maxAge: NONCE_MS });
@@ -81,6 +83,7 @@ export function authGoogle(clientId: string, origin: string) {
                 res.status(401).json({ error: 'No se ha podido verificar tu cuenta.' });
                 return;
             }
+            // El identificador de Google permite actualizar la cuenta existente cuando el usuario vuelve a entrar.
             await prisma.usuari.upsert({
                 where: { google_id: datos.sub },
                 create: {
@@ -104,6 +107,7 @@ export function authGoogle(clientId: string, origin: string) {
             cerrarSesion(req, res);
             const id = randomBytes(32).toString('hex');
             sesiones.set(id, { usuario, expira: Date.now() + SESSION_MS });
+            // La cookie guarda el identificador de la sesión. Los datos de la cuenta quedan en el servidor.
             res.cookie(sessionName, id, { ...cookie, maxAge: SESSION_MS });
             res.json({ usuario });
         } catch {
@@ -118,6 +122,7 @@ export function authGoogle(clientId: string, origin: string) {
             return;
         }
 
+        // La clase y el equipo se consultan en cada petición para reflejar los cambios de asignación.
         const perfil = await prisma.usuari.findUnique({
             where: { google_id: usuario.googleId },
             select: {

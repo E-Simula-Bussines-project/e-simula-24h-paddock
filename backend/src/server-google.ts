@@ -5,6 +5,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authGoogle } from './auth-google.js';
 
+// La ruta se calcula desde el archivo para servir el frontend al ejecutar este servidor desde backend.
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const envBackend = join(raiz, 'backend', '.env');
 const envRaiz = join(raiz, '.env');
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/', (_req, res) => res.redirect('/pages/login.html'));
 app.get('/js/pwa.js', (_req, res) => res.type('application/javascript').send(''));
 app.get('/sw.js', (_req, res) => res.type('application/javascript').send(`self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil(self.registration.unregister()));`));
+// Se publican solo las carpetas necesarias para el frontend.
 for (const carpeta of ['assets', 'icons', 'css', 'js', 'pages']) {
     app.use('/' + carpeta, express.static(join(raiz, carpeta), { dotfiles: 'deny', index: false, redirect: false }));
 }
