@@ -42,15 +42,28 @@
 <div id="toast" role="status"></div>
 
 <template id="plantillaPerfilAlumno">
-  <section class="card" aria-labelledby="nombrePerfilAlumno">
-    <div class="prof">
-      <div class="avatar"><img id="fotoPerfilAlumno" alt=""></div>
-      <h2 id="nombrePerfilAlumno"></h2>
-    </div>
-    <dl>
-      <dt>Correo</dt>
-      <dd id="correoPerfilAlumno"></dd>
-    </dl>
+  <div class="grid g2">
+    <section class="card" aria-labelledby="nombrePerfilAlumno">
+      <div class="prof">
+        <div class="avatar"><img id="fotoPerfilAlumno" alt=""></div>
+        <h2 id="nombrePerfilAlumno"></h2>
+      </div>
+      <dl>
+        <dt>Correo</dt>
+        <dd id="correoPerfilAlumno"></dd>
+        <dt>Clase</dt>
+        <dd id="clasePerfilAlumno">Aún no te has unido a ninguna clase.</dd>
+      </dl>
+    </section>
+    <section class="card" aria-labelledby="tituloEquipoAlumno">
+      <h2 id="tituloEquipoAlumno">Mi grupo de trabajo</h2>
+      <p class="empty" id="equipoPerfilAlumno">Introduce el código de tu clase para que el profesor pueda asignarte un equipo.</p>
+    </section>
+  </div>
+  <section class="card" style="margin-top:16px" aria-labelledby="tituloRondaAlumno">
+    <h2 id="tituloRondaAlumno">Escudería de Resistencia</h2>
+    <p style="margin:0 0 12px;color:var(--muted)">Consulta la ronda que toca gestionar y los resultados de la anterior.</p>
+    <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="index.html">Ir a la ronda actual</a>
   </section>
 </template>
 <script src="js/perfilAlumno.js"></script>

@@ -111,13 +111,34 @@ export function authGoogle(clientId: string, origin: string) {
         }
     });
 
-    router.get('/me', (req, res) => {
+    router.get('/me', async (req, res) => {
         const usuario = sesion(req);
         if (!usuario) {
             res.status(401).json({ error: 'No has iniciado sesión.' });
             return;
         }
-        res.json({ usuario });
+
+        const perfil = await prisma.usuari.findUnique({
+            where: { google_id: usuario.googleId },
+            select: {
+                classe: { select: { nom: true } },
+                equip: { select: { nom: true } }
+            }
+        });
+
+        if (!perfil) {
+            cerrarSesion(req, res);
+            res.status(401).json({ error: 'No has iniciado sesión.' });
+            return;
+        }
+
+        res.json({
+            usuario: {
+                ...usuario,
+                clase: perfil.classe?.nom ?? null,
+                equipo: perfil.equip?.nom ?? null
+            }
+        });
     });
 
     router.post('/logout', (req, res) => {

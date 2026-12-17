@@ -25,6 +25,18 @@
             tarjeta.querySelector('#nombrePerfilAlumno')!.textContent = usuario.nombre;
             tarjeta.querySelector('#correoPerfilAlumno')!.textContent = usuario.email;
 
+            if (usuario.clase) {
+                tarjeta.querySelector('#clasePerfilAlumno')!.textContent = usuario.clase;
+
+                const equipo = tarjeta.querySelector('#equipoPerfilAlumno')!;
+                if (usuario.equipo) {
+                    equipo.textContent = usuario.equipo;
+                    equipo.classList.remove('empty');
+                } else {
+                    equipo.textContent = 'El profesor aún no te ha asignado un equipo.';
+                }
+            }
+
             const cabecera = document.querySelector<HTMLAnchorElement>('#usr')!;
             const nombre = document.createElement('b');
             nombre.textContent = usuario.nombre;
