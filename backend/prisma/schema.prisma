@@ -45,6 +45,7 @@ model usuari {
   @@index([equip_id], map: "usuari_equip_idx")
 }
 
+// Tabla intermedia que permite asociar varios roles a un usuario.
 model usuari_rol {
   usuari_id Int
   rol_id    Int
@@ -86,6 +87,7 @@ model partida {
   @@index([classe_id], map: "partida_classe_idx")
 }
 
+// Cada equipo pertenece a una partida y se relaciona con sus miembros.
 model equip {
   id         Int      @id @default(autoincrement())
   nom        String

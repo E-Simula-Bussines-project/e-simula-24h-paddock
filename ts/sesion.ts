@@ -1,9 +1,11 @@
 (function () {
+    // Este rol solo controla la navegación de las pantallas de prueba.
     const rol = sessionStorage.getItem('paddock-rol');
     const pagina = location.pathname.split('/').pop();
     const requerido = ['profesor.html','gestion-profesor.html'].includes(pagina) ? 'profesor' : ['admin.html','gestion-admin.html'].includes(pagina) ? 'admin' : 'alumno';
     if (rol !== requerido) location.replace(new URL('pages/login.html', document.baseURI).href);
 })();
+    // La cabecera está en el cuerpo de la página. Esperamos a que exista antes de buscarla.
     document.addEventListener('DOMContentLoaded', async () => {
         const nombreCabecera = document.querySelector<HTMLElement>('#nombreCabecera');
         if (!nombreCabecera) return;

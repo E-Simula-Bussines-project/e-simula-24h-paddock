@@ -5,6 +5,7 @@ async function comprobarConexion() {
   try {
     console.log("Conectando con PostgreSQL...");
 
+    // Primero se comprueba la conexión. Después se consulta si las tablas de roles y usuarios están disponibles.
     const [resultado] = await prisma.$queryRaw<
       { database: string; fecha: Date }[]
     >`SELECT current_database() AS database, NOW() AS fecha`;

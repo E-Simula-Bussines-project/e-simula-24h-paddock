@@ -4,6 +4,7 @@
     const api = (ruta: string) => new URL('api/auth/' + ruta, document.baseURI).href;
     const login = () => location.replace(new URL('pages/login.html', document.baseURI).href);
 
+    // El servidor devuelve los datos de la cuenta asociada a la sesión actual.
     async function cargarCuenta() {
         try {
             const res = await fetch(api('me'), { cache: 'no-store' });
