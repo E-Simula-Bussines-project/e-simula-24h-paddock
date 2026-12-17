@@ -118,7 +118,7 @@ export function authGoogle(clientId: string, origin: string) {
     router.get('/me', async (req, res) => {
         const usuario = sesion(req);
         if (!usuario) {
-            res.status(401).json({ error: 'No has iniciado sesión.' });
+            res.status(401).json({ error: 'No has iniciat sessió.' });
             return;
         }
 
