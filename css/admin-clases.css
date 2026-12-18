@@ -68,3 +68,10 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
 #ayudaEliminar{color:var(--secundario);font-size:.875rem}
 #avisoEliminar{color:#a4142a;font-size:.875rem}
 .dialogo-admin form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.listaAlumnos { list-style: none; margin: 12px 0 0; padding: 0; }
+.filaAlumno { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.filaAlumno + .filaAlumno { border-top: 1px solid #e5e7eb; }
+.fotoAlumno { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.datosAlumno { min-width: 0; overflow-wrap: anywhere; }
+.nombreAlumno { display: block; font-weight: 600; }
+.correoAlumno { display: block; margin-top: 2px; color: var(--secundario, #525c6b); font-size: .875rem; }

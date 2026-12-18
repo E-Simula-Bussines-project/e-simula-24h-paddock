@@ -15,8 +15,8 @@
             <p id="estado" role="status">Comprobando sesión…</p>
 
             <section id="inscripcion" aria-labelledby="tituloInscripcion" hidden>
-                <h1 id="tituloInscripcion">Únete a tu clase</h1>
-                <p id="ayudaCodigo">Necesitas el código de clase para entrar en E-SIMULA. Pídeselo a tu profesor e introdúcelo aquí.</p>
+                <h1 id="tituloInscripcion">Inserta tu código</h1>
+                <p id="ayudaCodigo">Introduce el código de clase que te han dado.</p>
 
                 <form id="formularioInscripcion">
                     <label for="codigoClase">Código de clase
@@ -24,7 +24,7 @@
                             spellcheck="false" placeholder="J7K4M2" aria-describedby="ayudaCodigo" required>
                     </label>
                     <p class="err" id="mensajeInscripcion" role="status" hidden></p>
-                    <button type="submit">Unirme a la clase</button>
+                    <button type="submit">Continuar</button>
                 </form>
             </section>
 
@@ -38,18 +38,6 @@
                 <h1 id="tituloProfesor">Mis clases</h1>
                 <p id="avisoClasesProfesor" role="status" hidden></p>
                 <div id="clasesProfesor"></div>
-            </section>
-
-            <section id="inscripcionProfesor" aria-labelledby="tituloInscripcionProfesor" hidden>
-                <h2 id="tituloInscripcionProfesor">Vincular una clase como profesor</h2>
-                <form id="formularioProfesor">
-                    <label for="codigoProfesor">Código de profesor
-                        <input id="codigoProfesor" class="codigo-clase" autocomplete="off"
-                            autocapitalize="characters" spellcheck="false" required>
-                    </label>
-                    <p class="err" id="mensajeProfesor" role="status" hidden></p>
-                    <button type="submit">Vincular clase</button>
-                </form>
             </section>
 
             <div class="pie-cuenta" id="pieCuenta" hidden>

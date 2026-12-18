@@ -56,7 +56,7 @@ export function registrarRutasClases(
             where: { id },
             select: {
                 alumnes: {
-                    select: { nom: true, correu: true },
+                    select: { nom: true, correu: true, foto_url: true },
                     orderBy: [{ nom: 'asc' }, { correu: 'asc' }]
                 }
             }
@@ -177,60 +177,6 @@ export function registrarRutasClases(
         res.json({ clases });
     });
 
-    router.post('/inscripcion-profesor', async (req, res) => {
-        const cuenta = await obtenerCuenta(req);
-        if (!cuenta) {
-            res.status(401).json({ error: 'Inicia sesión con Google.' });
-            return;
-        }
-        if (cuenta.admin) {
-            res.status(403).json({ error: 'Usa una cuenta de profesorado para vincularte a una clase.' });
-            return;
-        }
-
-        const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.trim() : '';
-        if (!codigo) {
-            res.status(400).json({ error: 'Introduce el código de profesor.' });
-            return;
-        }
-
-        const seleccion = { id: true } as const;
-        const clase = await prisma.classe.findUnique({ where: { codi_professor: codigo }, select: seleccion })
-            ?? await prisma.classe.findUnique({
-                where: { codi_professor: codigo.toUpperCase() },
-                select: seleccion
-            });
-
-        if (!clase) {
-            res.status(404).json({ error: 'Ese código no corresponde a ninguna clase.' });
-            return;
-        }
-
-        const vinculada = await prisma.$transaction(async tx => {
-            const resultado = await tx.classe.updateMany({
-                where: {
-                    id: clase.id,
-                    OR: [{ professor_id: null }, { professor_id: cuenta.id }]
-                },
-                data: { professor_id: cuenta.id }
-            });
-            if (resultado.count === 0) return false;
-
-            const nombreRol = { nom: 'profesor' };
-            await tx.rol.createMany({ data: nombreRol, skipDuplicates: true });
-            const rolProfesor = await tx.rol.findUniqueOrThrow({ where: nombreRol });
-            const asignacion = { usuari_id: cuenta.id, rol_id: rolProfesor.id };
-            await tx.usuari_rol.createMany({ data: asignacion, skipDuplicates: true });
-            return true;
-        });
-
-        if (!vinculada) {
-            res.status(409).json({ error: 'La clase ya tiene otro profesor o ya no existe.' });
-            return;
-        }
-        res.status(204).end();
-    });
-
     router.post('/inscripcion-clase', async (req, res) => {
         const cuenta = await obtenerCuenta(req);
         if (!cuenta) {
@@ -238,25 +184,70 @@ export function registrarRutasClases(
             return;
         }
         if (cuenta.admin) {
-            res.status(403).json({ error: 'La inscripción por código es para el alumnado.' });
+            res.status(403).json({ error: 'Usa una cuenta de alumno o profesor para unirte a una clase.' });
             return;
         }
 
         const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.trim() : '';
         if (!codigo) {
-            res.status(400).json({ error: 'Introduce el código de tu clase.' });
+            res.status(400).json({ error: 'Introduce tu código de clase.' });
             return;
         }
 
-        const select = { id: true } as const;
-        // La búsqueda exacta conserva los códigos antiguos; los nuevos admiten minúsculas.
-        const clase = await prisma.classe.findUnique({ where: { codi_alumne: codigo }, select })
-            ?? (codigo !== codigo.toUpperCase()
-                ? await prisma.classe.findUnique({ where: { codi_alumne: codigo.toUpperCase() }, select })
-                : null);
+        const buscarClases = (valor: string) => prisma.classe.findMany({
+            where: { OR: [{ codi_alumne: valor }, { codi_professor: valor }] },
+            select: { id: true, codi_alumne: true, codi_professor: true }
+        });
 
-        if (!clase) {
+        let codigoBuscado = codigo;
+        let clases = await buscarClases(codigoBuscado);
+        if (clases.length === 0 && codigo !== codigo.toUpperCase()) {
+            codigoBuscado = codigo.toUpperCase();
+            clases = await buscarClases(codigoBuscado);
+        }
+
+        if (clases.length === 0) {
             res.status(404).json({ error: 'Ese código no corresponde a ninguna clase.' });
+            return;
+        }
+
+        const [clase] = clases;
+        const codigoProfesor = clase.codi_professor === codigoBuscado;
+        if (clases.length > 1 || (codigoProfesor && clase.codi_alumne === codigoBuscado)) {
+            res.status(409).json({ error: 'Ese código identifica más de un acceso. Pide al administrador que lo revise.' });
+            return;
+        }
+
+        if (codigoProfesor) {
+            const vinculada = await prisma.$transaction(async tx => {
+                const resultado = await tx.classe.updateMany({
+                    where: {
+                        id: clase.id,
+                        OR: [{ professor_id: null }, { professor_id: cuenta.id }]
+                    },
+                    data: { professor_id: cuenta.id }
+                });
+                if (resultado.count === 0) return false;
+
+                const nombreRol = { nom: 'profesor' };
+                await tx.rol.createMany({ data: nombreRol, skipDuplicates: true });
+                const rolProfesor = await tx.rol.findUniqueOrThrow({ where: nombreRol });
+                const asignacion = { usuari_id: cuenta.id, rol_id: rolProfesor.id };
+                await tx.usuari_rol.createMany({ data: asignacion, skipDuplicates: true });
+                return true;
+            });
+
+            if (!vinculada) {
+                res.status(409).json({ error: 'La clase ya tiene otro profesor o ya no existe.' });
+                return;
+            }
+
+            res.json({ rol: 'profesor' });
+            return;
+        }
+
+        if (cuenta.profesor) {
+            res.status(409).json({ error: 'Tu cuenta ya es de profesor. Usa el código de profesor de la clase.' });
             return;
         }
 
@@ -270,7 +261,7 @@ export function registrarRutasClases(
                 res.status(409).json({ error: 'Ya estás inscrito en una clase.' });
                 return;
             }
-            res.status(204).end();
+            res.json({ rol: 'alumno' });
         } catch (error) {
             // La clase pudo eliminarse entre la búsqueda del código y la inscripción.
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {

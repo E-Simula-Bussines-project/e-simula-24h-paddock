@@ -3,7 +3,6 @@
     const inscripcion = document.querySelector('#inscripcion');
     const cuenta = document.querySelector('#cuenta');
     const formularioInscripcion = document.querySelector('#formularioInscripcion');
-    const formularioProfesor = document.querySelector('#formularioProfesor');
     const panelProfesor = document.querySelector('#panelProfesor');
     const clasesProfesor = document.querySelector('#clasesProfesor');
     const avisoClasesProfesor = document.querySelector('#avisoClasesProfesor');
@@ -25,7 +24,8 @@
                 const datosError = await respuesta.json().catch(() => null);
                 throw new Error(datosError?.error || 'No se pudo completar la petición.');
             }
-            alCompletar();
+            const { rol } = await respuesta.json();
+            alCompletar(rol);
         }
         catch (error) {
             mensaje.textContent = error instanceof Error ? error.message : 'No se pudo completar la petición.';
@@ -101,10 +101,10 @@
             }
             document.querySelector('#pieCuenta').hidden = false;
             estado.hidden = true;
-            document.querySelector('#inscripcionProfesor').hidden = false;
             inscripcion.hidden = true;
             cuenta.hidden = true;
             if (usuario.rol === 'profesor') {
+                inscripcion.hidden = false;
                 await cargarClasesProfesor();
             }
             else if (!usuario.clase) {
@@ -126,16 +126,14 @@
         evento.preventDefault();
         const codigo = formularioInscripcion.querySelector('#codigoClase').value.trim();
         const mensaje = document.querySelector('#mensajeInscripcion');
-        // Entramos en el simulador únicamente cuando el servidor confirma la inscripción.
-        void enviarFormulario('inscripcion-clase', { codigo }, formularioInscripcion, mensaje, abrirSimulador);
-    });
-    formularioProfesor.addEventListener('submit', evento => {
-        evento.preventDefault();
-        const codigo = formularioProfesor.querySelector('#codigoProfesor').value.trim();
-        const mensaje = document.querySelector('#mensajeProfesor');
-        void enviarFormulario('inscripcion-profesor', { codigo }, formularioProfesor, mensaje, () => {
-            formularioProfesor.reset();
-            void cargarCuenta();
+        void enviarFormulario('inscripcion-clase', { codigo }, formularioInscripcion, mensaje, rol => {
+            if (rol === 'profesor') {
+                formularioInscripcion.reset();
+                void cargarCuenta();
+            }
+            else {
+                abrirSimulador();
+            }
         });
     });
     document.querySelector('#logout').addEventListener('click', async () => {
