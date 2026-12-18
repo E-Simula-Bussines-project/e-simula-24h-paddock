@@ -55,7 +55,7 @@ export function authGoogle(clientId: string, origin: string) {
     const google = new OAuth2Client(clientId);
     // La demo está desactivada si no se configura un secreto privado suficientemente largo.
     const codigoDemo = process.env.DEMO_ACCESS_CODE || '';
-    const demoDisponible = codigoDemo.length >= 16;
+    const demoDisponible = codigoDemo.length >= 8;
     let intentosDemo = 0;
     let inicioVentana = Date.now();
     const hash = (valor: string) => createHash('sha256').update(valor).digest();

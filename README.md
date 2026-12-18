@@ -24,10 +24,10 @@ En el servidor Express, además de Google, se puede activar el acceso de demostr
 En el archivo privado `backend/.env` añade:
 
 ```dotenv
-DEMO_ACCESS_CODE=TU_CODIGO_PRIVADO_DE_AL_MENOS_16_CARACTERES
+DEMO_ACCESS_CODE=TU_CODIGO_PRIVADO_DE_AL_MENOS_8_CARACTERES
 ```
 
-Usa un código aleatorio, distinto de 1234 y de cualquier contraseña de Google; no lo subas a GitHub.
+Usa un código aleatorio, con letras y números, distinto de 12345678 y de cualquier contraseña de Google; no lo subas a GitHub.
 Reinicia el servidor. La opción de demostración aparecerá en el login: introduce este código y pulsa Alumno, Profesor o Administrador. El código se comparte solo con el cliente autorizado.
 
 Tras el primer acceso válido se crea automáticamente una clase ficticia, un administrador, un profesor y seis alumnos de prueba. Se necesitan el esquema habitual y un único centro configurado. No se modifican las cuentas reales ni se necesita una migración.
