@@ -220,6 +220,14 @@ export function registrarRutasClases(
 
         if (codigoProfesor) {
             const vinculada = await prisma.$transaction(async tx => {
+                // Dos códigos enviados a la vez para el mismo profesor deben comprobarse por turnos.
+                await tx.$queryRaw`SELECT id FROM public.usuari WHERE id = ${cuenta.id} FOR UPDATE`;
+                const otraClase = await tx.classe.findFirst({
+                    where: { professor_id: cuenta.id, id: { not: clase.id } },
+                    select: { id: true }
+                });
+                if (otraClase) return 'otraClase';
+
                 const resultado = await tx.classe.updateMany({
                     where: {
                         id: clase.id,
@@ -227,17 +235,21 @@ export function registrarRutasClases(
                     },
                     data: { professor_id: cuenta.id }
                 });
-                if (resultado.count === 0) return false;
+                if (resultado.count === 0) return 'ocupada';
 
                 const nombreRol = { nom: 'profesor' };
                 await tx.rol.createMany({ data: nombreRol, skipDuplicates: true });
                 const rolProfesor = await tx.rol.findUniqueOrThrow({ where: nombreRol });
                 const asignacion = { usuari_id: cuenta.id, rol_id: rolProfesor.id };
                 await tx.usuari_rol.createMany({ data: asignacion, skipDuplicates: true });
-                return true;
+                return 'vinculada';
             });
 
-            if (!vinculada) {
+            if (vinculada === 'otraClase') {
+                res.status(409).json({ error: 'Ya tienes una clase vinculada.' });
+                return;
+            }
+            if (vinculada === 'ocupada') {
                 res.status(409).json({ error: 'La clase ya tiene otro profesor o ya no existe.' });
                 return;
             }
