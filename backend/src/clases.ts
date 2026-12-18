@@ -56,7 +56,7 @@ export function registrarRutasClases(
             where: { id },
             select: {
                 alumnes: {
-                    select: { nom: true, correu: true },
+                    select: { nom: true, correu: true, foto_url: true },
                     orderBy: [{ nom: 'asc' }, { correu: 'asc' }]
                 }
             }

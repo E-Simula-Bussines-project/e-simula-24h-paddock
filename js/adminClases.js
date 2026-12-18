@@ -88,9 +88,27 @@
                 }
                 for (const alumno of inscritos) {
                     const item = document.createElement('li');
-                    item.textContent = alumno.nom && alumno.nom !== alumno.correu
-                        ? alumno.nom + ' · ' + alumno.correu
-                        : alumno.correu;
+                    item.className = 'filaAlumno';
+                    if (alumno.foto_url?.startsWith('https://')) {
+                        const fotoAlumno = document.createElement('img');
+                        fotoAlumno.className = 'fotoAlumno';
+                        fotoAlumno.src = alumno.foto_url;
+                        fotoAlumno.alt = '';
+                        item.append(fotoAlumno);
+                    }
+                    const datosAlumno = document.createElement('div');
+                    datosAlumno.className = 'datosAlumno';
+                    if (alumno.nom && alumno.nom !== alumno.correu) {
+                        const nombreAlumno = document.createElement('strong');
+                        nombreAlumno.className = 'nombreAlumno';
+                        nombreAlumno.textContent = alumno.nom;
+                        datosAlumno.append(nombreAlumno);
+                    }
+                    const correoAlumno = document.createElement('span');
+                    correoAlumno.className = 'correoAlumno';
+                    correoAlumno.textContent = alumno.correu;
+                    datosAlumno.append(correoAlumno);
+                    item.append(datosAlumno);
                     listado.append(item);
                 }
                 avisoAlumnos.hidden = true;
