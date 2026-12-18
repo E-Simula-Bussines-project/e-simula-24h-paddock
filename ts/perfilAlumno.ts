@@ -1,6 +1,19 @@
 (async function () {
     const contenido = document.querySelector<HTMLElement>('#app')!;
 
+    type Companero = { nom: string | null; foto_url: string | null };
+
+    function mostrarCompaneros(lista: HTMLElement, companeros: Companero[]) {
+        for (const companero of companeros) {
+            const fila = document.createElement('li');
+            const nombre = companero.nom || 'Compañero de escudería';
+            const foto = document.createElement('img');
+            mostrarFotoUsuario(foto, companero.foto_url, nombre);
+            fila.append(foto, nombre);
+            lista.append(fila);
+        }
+    }
+
     function cargarScript(ruta: string): Promise<void> {
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
@@ -32,10 +45,17 @@
 
                 const equipo = tarjeta.querySelector('#equipoPerfilAlumno')!;
                 if (usuario.equipo) {
-                    equipo.textContent = usuario.equipo;
+                    const etiqueta = document.createElement('span');
+                    etiqueta.textContent = 'Escudería: ';
+                    equipo.replaceChildren(etiqueta, usuario.equipo);
+                    const titulo = tarjeta.querySelector<HTMLElement>('#tituloCompaneros')!;
+                    const cantidad = usuario.companeros?.length ?? 0;
+                    titulo.textContent = cantidad === 1 ? 'Compañero' : 'Compañeros';
+                    titulo.hidden = cantidad === 0;
                     equipo.classList.remove('empty');
+                    mostrarCompaneros(tarjeta.querySelector<HTMLElement>('#companerosEquipo')!, usuario.companeros ?? []);
                 } else {
-                    equipo.textContent = 'El profesor aún no te ha asignado un equipo.';
+                    equipo.textContent = 'El profesor aún no te ha asignado una escudería.';
                 }
             }
 
@@ -49,14 +69,10 @@
             cabecera.hidden = false;
 
             const foto = tarjeta.querySelector<HTMLImageElement>('#fotoPerfilAlumno')!;
-            if (typeof usuario.foto === 'string' && usuario.foto.startsWith('https://')) {
-                foto.src = usuario.foto;
-                const fotoCabecera = foto.cloneNode() as HTMLImageElement;
-                fotoCabecera.removeAttribute('id');
-                cabecera.append(fotoCabecera);
-            } else {
-                foto.parentElement!.remove();
-            }
+            mostrarFotoUsuario(foto, usuario.foto, usuario.nombre);
+            const fotoCabecera = document.createElement('img');
+            mostrarFotoUsuario(fotoCabecera, usuario.foto, usuario.nombre);
+            cabecera.append(fotoCabecera);
 
             document.querySelector('.rolebar')?.remove();
             document.querySelector('#who')?.remove();

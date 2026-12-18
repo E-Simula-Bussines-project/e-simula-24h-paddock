@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes } from 'node:crypto';
 import { prisma } from './db.js';
+import type { Prisma } from './generated/prisma/client.js';
 import { registrarRutasClases } from './clases.js';
 
 const SESSION_MS = 60 * 60 * 1000;
@@ -12,26 +13,37 @@ type UsuarioGoogle = {
     googleId: string;
     nombre: string;
     email: string;
-    foto: string | null;
 };
 
 // La clase, el equipo y el rol se leen de PostgreSQL para reflejar los cambios de asignación.
 const seleccionPerfil = {
     id: true,
+    foto_url: true,
+    classes_professor: { take: 1, select: { nom: true } },
     classe: { select: { nom: true } },
-    equip: { select: { nom: true } },
-    rols: { where: { rol: { nom: 'admin' } }, select: { rol_id: true } }
-} as const;
+    equip: { select: { id: true, nom: true } },
+    classe_id: true,
+    rols: { where: { rol: { nom: { in: ['admin', 'profesor'] } } }, select: { rol: { select: { nom: true } } } }
+} satisfies Prisma.usuariSelect;
 
 function buscarPerfil(googleId: string) {
     return prisma.usuari.findUnique({ where: { google_id: googleId }, select: seleccionPerfil });
 }
 
+function obtenerRoles(perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
+    return {
+        admin: perfil.rols.some(({ rol }) => rol.nom === 'admin'),
+        profesor: perfil.classes_professor.length > 0 && perfil.rols.some(({ rol }) => rol.nom === 'profesor')
+    };
+}
+
 function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
+    const { admin, profesor } = obtenerRoles(perfil);
     return {
         ...usuario,
-        rol: perfil.rols.length > 0 ? 'admin' : 'alumno',
-        clase: perfil.classe?.nom ?? null,
+        foto: perfil.foto_url,
+        rol: admin ? 'admin' : profesor ? 'profesor' : 'alumno',
+        clase: profesor ? perfil.classes_professor[0].nom : perfil.classe?.nom ?? null,
         equipo: perfil.equip?.nom ?? null
     };
 }
@@ -115,15 +127,24 @@ export function authGoogle(clientId: string, origin: string) {
                 },
                 update: {
                     nom: datos.name || datos.email,
-                    foto_url: datos.picture || null
+                    // Si Google no envía foto, conservamos la que ya está guardada.
+                    ...(datos.picture ? { foto_url: datos.picture } : {})
                 },
                 select: seleccionPerfil
             });
+            if (!perfil.foto_url?.trim()) {
+                const numero = String(1 + (perfil.id - 1) % 18).padStart(2, '0');
+                const ruta = 'assets/usuario-' + numero + '.webp';
+                await prisma.usuari.updateMany({
+                    where: { id: perfil.id, foto_url: perfil.foto_url },
+                    data: { foto_url: ruta }
+                });
+                perfil.foto_url = ruta;
+            }
             const usuario: UsuarioGoogle = {
                 googleId: datos.sub,
                 nombre: datos.name || datos.email,
-                email: datos.email,
-                foto: datos.picture || null
+                email: datos.email
             };
             cerrarSesion(req, res);
             const id = randomBytes(32).toString('hex');
@@ -144,13 +165,23 @@ export function authGoogle(clientId: string, origin: string) {
             res.status(401).json({ error: 'No has iniciat sessió.' });
             return;
         }
-        res.json({ usuario: datosPerfil(usuario, perfil) });
+        // Solo devolvemos los demás miembros de su equipo, sin correos ni identificadores.
+        const companeros = perfil.equip && perfil.classe_id ? await prisma.usuari.findMany({
+            where: {
+                equip_id: perfil.equip.id,
+                classe_id: perfil.classe_id,
+                id: { not: perfil.id }
+            },
+            select: { nom: true, foto_url: true },
+            orderBy: { nom: 'asc' }
+        }) : [];
+        res.json({ usuario: { ...datosPerfil(usuario, perfil), companeros } });
     });
 
     registrarRutasClases(router, async req => {
         const usuario = sesion(req);
         const perfil = usuario && await buscarPerfil(usuario.googleId);
-        return perfil ? { id: perfil.id, admin: perfil.rols.length > 0 } : null;
+        return perfil ? { id: perfil.id, ...obtenerRoles(perfil) } : null;
     });
 
     router.post('/logout', (req, res) => {
@@ -160,6 +191,8 @@ export function authGoogle(clientId: string, origin: string) {
     async function protegerPantallas(req: Request, res: Response, next: NextFunction) {
         const pagina = req.path.toLowerCase();
         const panelAdmin = pagina === '/pages/administracion-clases.html';
+        const panelDemo = ['/pages/admin.html', '/pages/profesor.html',
+            '/pages/gestion-admin.html', '/pages/gestion-profesor.html'].includes(pagina);
         // La pantalla de inscripción debe seguir accesible aunque el alumno todavía no tenga clase.
         if (pagina === '/pages/google-perfil.html' ||
             (pagina !== '/index.html' && !pagina.startsWith('/pages/'))) {
@@ -180,8 +213,13 @@ export function authGoogle(clientId: string, origin: string) {
         if (!perfil) {
             cerrarSesion(req, res);
             res.redirect('/pages/login.html');
-        } else if (perfil.rols.length === 0 && (panelAdmin || !perfil.classe)) {
-            // Aunque se conozca la dirección, el panel requiere un rol de administrador.
+            return;
+        }
+
+        const { admin, profesor } = obtenerRoles(perfil);
+        if (admin && !panelAdmin) {
+            res.redirect('/pages/administracion-clases.html');
+        } else if (!admin && (panelAdmin || panelDemo || profesor || !perfil.classe || pagina === '/pages/login.html')) {
             res.redirect('/pages/google-perfil.html');
         } else {
             next();

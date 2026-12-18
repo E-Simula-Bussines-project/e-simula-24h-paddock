@@ -15,16 +15,6 @@ a{color:inherit;text-decoration:none}
 button,input{font:inherit}
 button{cursor:pointer}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #bf1630;outline-offset:3px}
-.cabecera-admin{min-height:74px;padding:12px clamp(16px,4vw,36px);background:var(--oscuro);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.cabecera-admin img{display:block;width:clamp(134px,22vw,204px);height:auto}
-.cuenta-admin{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}
-.cuenta-admin span{font-size:.875rem;overflow-wrap:anywhere}
-.boton-secundario{background:#242d3d;color:#fff;border:1px solid #5b6679;border-radius:8px;padding:8px 12px;min-height:40px;flex-shrink:0}
-.estructura-admin{min-height:calc(100dvh - 74px);display:grid;grid-template-columns:208px minmax(0,1fr)}
-.menu-admin{background:var(--oscuro);color:#fff;padding:24px 16px}
-.menu-admin p{color:#bac5d5;font-size:.81rem;font-weight:650;margin:0 12px 12px}
-.menu-admin a{display:block;border-radius:8px;padding:11px 12px;background:#303b50;font-weight:700}
-.contenido-admin{width:100%;max-width:1370px;padding:clamp(20px,4vw,44px)}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
 .descripcion{margin:8px 0 24px;color:var(--secundario);max-width:62ch}
@@ -48,13 +38,6 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
 .boton-copiar{background:#fff;border:1px solid #afbac9;color:var(--texto);border-radius:6px;padding:4px 8px;font-size:.77rem;min-height:32px}
 .aviso-copia{margin-top:7px}
 @media(max-width:940px){.paneles-admin{grid-template-columns:1fr}}
-@media(max-width:680px){
-    .estructura-admin{display:block}
-    .menu-admin{display:flex;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid #4a566a}
-    .menu-admin p{margin:0}
-    .menu-admin a{padding:6px 10px}
-    .cuenta-admin span{display:none}
-}
 @media(max-width:380px){.codigos-clase{grid-template-columns:1fr}}
 .cabecera-clase{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
 .cabecera-clase h3{margin:0}
@@ -68,3 +51,10 @@ h1{font-size:clamp(30px,5vw,43px);line-height:1.13;letter-spacing:-.03em}
 #ayudaEliminar{color:var(--secundario);font-size:.875rem}
 #avisoEliminar{color:#a4142a;font-size:.875rem}
 .dialogo-admin form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.listaAlumnos { list-style: none; margin: 12px 0 0; padding: 0; }
+.filaAlumno { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.filaAlumno + .filaAlumno { border-top: 1px solid #e5e7eb; }
+.fotoAlumno { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.datosAlumno { min-width: 0; overflow-wrap: anywhere; }
+.nombreAlumno { display: block; font-weight: 600; }
+.correoAlumno { display: block; margin-top: 2px; color: var(--secundario, #525c6b); font-size: .875rem; }

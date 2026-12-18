@@ -70,3 +70,52 @@ label input,label select{color:var(--ink)}
 
 body[data-rol] .rolebar,body[data-rol] .tabs{display:none!important}body[data-rol] .wrap{min-width:0}body[data-rol] .card{min-width:0}@media(max-width:700px){body[data-rol] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-rol] .pgrid{grid-template-columns:1fr}body[data-rol] .groups{grid-template-columns:minmax(0,1fr)}}
 body.perfil-alumno .rolebar,body.perfil-alumno #who{display:none!important}
+
+#equipoPerfilAlumno:not(.empty) {
+    margin: 18px 0;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+#companerosEquipo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+#companerosEquipo li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-top: 1px solid var(--line);
+    font-size: 18px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+#companerosEquipo :is(img, span) {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    background: var(--track);
+}
+#equipoPerfilAlumno span {
+    color: var(--brand);
+    font: inherit;
+}
+#tituloCompaneros {
+    margin: 24px 0 8px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+#companerosEquipo img {
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px var(--line);
+}

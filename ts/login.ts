@@ -8,6 +8,7 @@
     const destinos: Record<Rol, string> = { alumno: 'index.html', profesor: 'pages/profesor.html', admin: 'pages/admin.html' };
     const api = (ruta: string) => new URL('api/auth/' + ruta, document.baseURI).href;
     sessionStorage.removeItem('paddock-rol');
+    sessionStorage.removeItem('paddock-google');
 
     function entrar(rol: Rol) {
         sessionStorage.setItem('paddock-rol', rol);

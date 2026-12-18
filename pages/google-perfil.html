@@ -5,33 +5,73 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Mi cuenta · E-SIMULA 24H Paddock</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/cliente.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/panel-profesor.css">
     <link rel="icon" href="icons/icon-192.png">
 </head>
 <body class="login-page acceso-clase">
+    <div id="navegacionGestion" data-rol="profesor" hidden></div>
     <main class="shell">
         <div class="brand"><img class="official-logo" src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock"></div>
-        <div class="card">
+        <div class="card" id="contenidoAcceso">
             <p id="estado" role="status">Comprobando sesión…</p>
 
             <section id="inscripcion" aria-labelledby="tituloInscripcion" hidden>
-                <h1 id="tituloInscripcion">Únete a tu clase</h1>
-                <p id="ayudaCodigo">Necesitas el código de clase para entrar en E-SIMULA. Pídeselo a tu profesor e introdúcelo aquí.</p>
+                <h1 id="tituloInscripcion">Introduce tu código</h1>
+
 
                 <form id="formularioInscripcion">
                     <label for="codigoClase">Código de clase
                         <input id="codigoClase" class="codigo-clase" autocomplete="off" autocapitalize="characters"
-                            spellcheck="false" placeholder="J7K4M2" aria-describedby="ayudaCodigo" required>
+                            spellcheck="false" placeholder="J7K4M2" required>
                     </label>
                     <p class="err" id="mensajeInscripcion" role="status" hidden></p>
-                    <button type="submit">Unirme a la clase</button>
+                    <button type="submit">Continuar</button>
                 </form>
             </section>
 
-            <section id="cuenta" aria-labelledby="tituloCuenta" hidden>
-                <h1 id="tituloCuenta">Mi cuenta</h1>
-                <p id="claseActual"></p>
-                <button id="demo" type="button">Entrar en el simulador</button>
+            <section id="panelProfesor" aria-labelledby="tituloProfesor" hidden>
+                <p id="avisoClasesProfesor" role="status" hidden></p>
+                <div id="claseProfesor" hidden>
+                    <h1 id="tituloProfesor">Mi clase</h1>
+                    <div class="datosClase">
+                        Código de alumnos <code id="codigoAlumnos"></code>
+                        <button id="copiarCodigo" type="button">Copiar código</button>
+                        <span id="resumenClase"></span>
+                    </div>
+                    <div class="columnas">
+                        <section>
+                            <h2 id="tituloAlumnos">Alumnos</h2>
+                            <ul id="alumnosClase"></ul>
+                        </section>
+                        <section>
+                            <div class="acciones">
+                                <h2 id="tituloEquipos">Escuderías</h2>
+                                <button id="nuevoEquipo" aria-expanded="false" aria-controls="formularioEquipo">Crear escudería</button>
+                            </div>
+                            <p id="avisoEquipo" role="status" hidden></p>
+                            <form id="formularioEquipo" hidden>
+                                <label for="nombreEquipo">Nombre de la escudería
+                                    <input id="nombreEquipo" maxlength="100" required>
+                                </label>
+                                <label for="partidaEquipo">Partida
+                                    <select id="partidaEquipo"></select>
+                                </label>
+                                <fieldset id="alumnosEquipo">
+                                    <legend>Elige 2 o 3 alumnos sin escudería</legend>
+                                    <div id="opcionesAlumnos"></div>
+                                </fieldset>
+                                <button id="crearEquipo" type="submit">Guardar escudería</button>
+                            </form>
+                            <p id="sinEquipos">Todavía no hay escuderías.</p>
+                            <ul id="equiposClase"></ul>
+                        </section>
+                    </div>
+                </div>
             </section>
 
             <div class="pie-cuenta" id="pieCuenta" hidden>
@@ -43,6 +83,8 @@
             </div>
         </div>
     </main>
+    <script src="js/fotosUsuario.js"></script><script src="js/navegacionGestion.js"></script>
+    <script src="js/menu.js"></script>
     <script src="js/google-perfil.js"></script>
 </body>
 </html>

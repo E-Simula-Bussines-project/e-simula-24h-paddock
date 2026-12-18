@@ -8,6 +8,7 @@
     const destinos = { alumno: 'index.html', profesor: 'pages/profesor.html', admin: 'pages/admin.html' };
     const api = (ruta) => new URL('api/auth/' + ruta, document.baseURI).href;
     sessionStorage.removeItem('paddock-rol');
+    sessionStorage.removeItem('paddock-google');
     function entrar(rol) {
         sessionStorage.setItem('paddock-rol', rol);
         location.href = new URL(destinos[rol], document.baseURI).href;
@@ -28,6 +29,7 @@
         googleError.textContent = mensaje;
         googleError.hidden = false;
     }
+    // La credencial de Google se envía al servidor para que compruebe la identidad.
     async function entrarConGoogle(respuesta) {
         try {
             const res = await fetch(api('google'), {
@@ -43,6 +45,7 @@
             mostrarError(e instanceof Error ? e.message : 'Error de conexión.');
         }
     }
+    // Se comprueba si ya existe una sesión y se pide la configuración del botón de Google.
     async function iniciarGoogle() {
         try {
             const sesion = await fetch(api('me'), { cache: 'no-store' });

@@ -66,6 +66,58 @@
                 }
             });
         }
+        const alumnos = fila.querySelector('[data-alumnos]');
+        const listado = alumnos.querySelector('[data-lista-alumnos]');
+        const avisoAlumnos = alumnos.querySelector('[data-aviso-alumnos]');
+        let cargandoAlumnos = false;
+        alumnos.addEventListener('toggle', async () => {
+            if (!alumnos.open || cargandoAlumnos)
+                return;
+            cargandoAlumnos = true;
+            listado.hidden = true;
+            listado.replaceChildren();
+            mostrarAviso(avisoAlumnos, 'Cargando alumnos…');
+            try {
+                const respuesta = await consultar('clases/' + clase.id + '/alumnos');
+                if (!respuesta)
+                    return;
+                const { alumnos: inscritos } = await respuesta.json();
+                if (inscritos.length === 0) {
+                    mostrarAviso(avisoAlumnos, 'Todavía no hay alumnos en esta clase.');
+                    return;
+                }
+                for (const alumno of inscritos) {
+                    const item = document.createElement('li');
+                    item.className = 'filaAlumno';
+                    const fotoAlumno = document.createElement('img');
+                    fotoAlumno.className = 'fotoAlumno';
+                    mostrarFotoUsuario(fotoAlumno, alumno.foto_url, alumno.nom || alumno.correu);
+                    item.append(fotoAlumno);
+                    const datosAlumno = document.createElement('div');
+                    datosAlumno.className = 'datosAlumno';
+                    if (alumno.nom && alumno.nom !== alumno.correu) {
+                        const nombreAlumno = document.createElement('strong');
+                        nombreAlumno.className = 'nombreAlumno';
+                        nombreAlumno.textContent = alumno.nom;
+                        datosAlumno.append(nombreAlumno);
+                    }
+                    const correoAlumno = document.createElement('span');
+                    correoAlumno.className = 'correoAlumno';
+                    correoAlumno.textContent = alumno.correu;
+                    datosAlumno.append(correoAlumno);
+                    item.append(datosAlumno);
+                    listado.append(item);
+                }
+                avisoAlumnos.hidden = true;
+                listado.hidden = false;
+            }
+            catch (error) {
+                mostrarAviso(avisoAlumnos, error instanceof Error ? error.message : 'No se pudieron cargar los alumnos.');
+            }
+            finally {
+                cargandoAlumnos = false;
+            }
+        });
         lista.append(fila);
     }
     async function iniciar() {
@@ -78,7 +130,7 @@
                 location.replace(new URL('pages/google-perfil.html', document.baseURI).href);
                 return;
             }
-            document.querySelector('#nombreAdmin').textContent = usuario.nombre;
+            mostrarNavegacionGestion(usuario);
             const respuesta = await consultar('clases');
             if (!respuesta)
                 return;
@@ -149,7 +201,8 @@
             cancelarEliminar.disabled = false;
         }
     });
-    document.querySelector('#cerrarSesion').addEventListener('click', async () => {
+    document.querySelector('#cerrarSesion').addEventListener('click', async (evento) => {
+        evento.preventDefault();
         try {
             const respuesta = await consultar('logout', { method: 'POST' });
             if (respuesta) {
