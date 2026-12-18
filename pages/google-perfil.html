@@ -35,9 +35,30 @@
             </section>
 
             <section id="panelProfesor" aria-labelledby="tituloProfesor" hidden>
-                <h1 id="tituloProfesor">Mis clases</h1>
+                <h1 id="tituloProfesor">Mi clase</h1>
                 <p id="avisoClasesProfesor" role="status" hidden></p>
-                <div id="clasesProfesor"></div>
+                <div id="claseProfesor" hidden>
+                    <p>Código de alumnos <strong><code id="codigoAlumnos"></code></strong></p>
+                    <p id="resumenClase"></p>
+                    <h2>Equipos</h2>
+                    <p id="sinEquipos">Todavía no hay equipos.</p>
+                    <ul id="equiposClase"></ul>
+                    <h2>Crear equipo</h2>
+                    <form id="formularioEquipo">
+                        <label for="nombreEquipo">Nombre del equipo
+                            <input id="nombreEquipo" maxlength="100" required>
+                        </label>
+                        <label for="partidaEquipo">Partida
+                            <select id="partidaEquipo"></select>
+                        </label>
+                        <fieldset id="alumnosEquipo">
+                            <legend>Elige 2 o 3 alumnos sin equipo</legend>
+                            <div id="opcionesAlumnos"></div>
+                        </fieldset>
+                        <p id="avisoEquipo" role="status" hidden></p>
+                        <button id="crearEquipo" type="submit">Crear equipo</button>
+                    </form>
+                </div>
             </section>
 
             <div class="pie-cuenta" id="pieCuenta" hidden>

@@ -34,3 +34,7 @@
 .acceso-clase .identidad small{color:#626c7b}
 .acceso-clase #logout{width:auto;padding:5px 0;color:#a60c22;background:transparent;font-size:13px;text-align:left}
 .acceso-clase #estado{margin:0}
+#panelProfesor select{width:100%;font:inherit;padding:8px;border:1px solid #cdd2dc;border-radius:8px;background:#fff;color:#151a23}
+#alumnosEquipo{margin:0 0 16px}
+#opcionesAlumnos label{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+#opcionesAlumnos input{width:auto;min-height:0;flex-shrink:0}
