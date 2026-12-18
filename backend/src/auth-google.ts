@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes } from 'node:crypto';
 import { prisma } from './db.js';
+import type { Prisma } from './generated/prisma/client.js';
 import { registrarRutasClases } from './clases.js';
 
 const SESSION_MS = 60 * 60 * 1000;
@@ -21,7 +22,7 @@ const seleccionPerfil = {
     classe: { select: { nom: true } },
     equip: { select: { nom: true } },
     rols: { where: { rol: { nom: { in: ['admin', 'profesor'] } } }, select: { rol: { select: { nom: true } } } }
-} as const;
+} satisfies Prisma.usuariSelect;
 
 function buscarPerfil(googleId: string) {
     return prisma.usuari.findUnique({ where: { google_id: googleId }, select: seleccionPerfil });
