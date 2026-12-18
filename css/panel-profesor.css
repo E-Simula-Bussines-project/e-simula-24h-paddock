@@ -1,0 +1,75 @@
+.panelDocente {
+    margin: 0;
+    background: #f5f6f9;
+    color: #172031;
+    font: 15px/1.5 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+.panelDocente * { box-sizing: border-box }
+.panelDocente [hidden] { display: none !important }
+.panelDocente .shell { max-width: 1220px; margin: auto; padding: 0 4% 48px }
+.panelDocente :is(.brand, .pie-cuenta, .identidad, .datosClase, .acciones) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.panelDocente .brand, .acciones { justify-content: space-between }
+.panelDocente .brand { padding: 20px 0; border-bottom: 1px solid #dce1ea }
+.panelDocente .official-logo { width: 156px; background: #151a23; padding: 8px; border-radius: 8px }
+.panelDocente .identidad { flex-wrap: nowrap; min-width: 0 }
+.panelDocente img, #alumnosClase b { border-radius: 50%; object-fit: cover }
+.panelDocente small { display: block; color: #58667b; font-size: 13px }
+.panelDocente h1 { margin: 32px 0 12px; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.04em }
+.panelDocente h2 { font-size: 21px; margin: 0; line-height: 42px }
+.panelDocente button {
+    background: #bd1028;
+    color: white;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    font: 650 14px/1.5 system-ui;
+    cursor: pointer;
+}
+.panelDocente :is(#logout, #copiarCodigo, [aria-expanded="true"]) {
+    color: #a60c22;
+    background: white;
+    border: 1px solid #dce1ea;
+}
+.panelDocente button:hover { filter: brightness(.94) }
+.panelDocente button:disabled { opacity: .6; cursor: default }
+#codigoAlumnos { font: bold 20px monospace; letter-spacing: .1em; user-select: all }
+#resumenClase { margin-left: auto; font-weight: 600 }
+.columnas { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; margin-top: 28px; align-items: start }
+.columnas section {
+    min-width: 0;
+    padding: 22px;
+    background: white;
+    border: 1px solid #e1e5ec;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px #18284a06;
+}
+.columnas ul { list-style: none; padding: 0; margin: 16px 0 0 }
+.columnas li { padding: 15px 0; border-top: 1px solid #e6e9ef }
+#alumnosClase li { display: flex; align-items: center; gap: 12px }
+#alumnosClase :is(img,b) { flex: none; width: 38px; height: 38px; display: grid; place-items: center; background: #edf0f6 }
+#alumnosClase span { margin-left: auto; max-width: 35%; background: #e6f5ee; color: #176444; border-radius: 6px; padding: 4px 8px; font-size: 13px }
+#alumnosClase .libre { color: #525f73; background: #f1f3f7 }
+#equiposClase small { margin-bottom: 6px }
+#formularioEquipo { margin-top: 16px; padding: 16px; background: #f6f7fa; border-radius: 10px }
+#formularioEquipo > label { display: grid; gap: 6px; margin-bottom: 16px; font-weight: 600 }
+#nombreEquipo { width: 100%; padding: 10px; font: inherit; border: 1px solid #cdd2dc; border-radius: 8px }
+#alumnosEquipo { min-width: 0; border: none; padding: 0 }
+#alumnosEquipo legend { font-weight: 600 }
+#opcionesAlumnos { max-height: 260px; overflow: auto }
+#opcionesAlumnos label { padding: 8px 0; cursor: pointer }
+#opcionesAlumnos input { width: 18px; height: 18px; accent-color: #bd1028 }
+@media (max-width: 850px) {
+    .columnas { grid-template-columns: 1fr }
+    .columnas section { padding: 16px }
+    #resumenClase { width: 100%; margin-top: 6px }
+    .panelDocente .pie-cuenta { width: 100%; justify-content: space-between }
+    #alumnosClase li { flex-wrap: wrap; gap: 8px }
+    #alumnosClase div { flex: 1 1 140px }
+    #alumnosClase span { max-width: 100% }
+}

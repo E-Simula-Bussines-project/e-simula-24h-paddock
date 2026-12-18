@@ -11,6 +11,7 @@
     }
     try {
         const respuesta = await fetch('/api/auth/me', { cache: 'no-store' });
+        // Si no hay sesión de Google o el servidor es estático, se carga el perfil de demostración.
         if (respuesta.status === 401 || respuesta.status === 404) {
             await cargarScript('js/perfil.js');
         }
@@ -22,6 +23,7 @@
             const tarjeta = plantilla.content.cloneNode(true);
             tarjeta.querySelector('#nombrePerfilAlumno').textContent = usuario.nombre;
             tarjeta.querySelector('#correoPerfilAlumno').textContent = usuario.email;
+            // El aviso de equipo depende de si el alumno ya pertenece a una clase.
             if (usuario.clase) {
                 tarjeta.querySelector('#clasePerfilAlumno').textContent = usuario.clase;
                 const equipo = tarjeta.querySelector('#equipoPerfilAlumno');

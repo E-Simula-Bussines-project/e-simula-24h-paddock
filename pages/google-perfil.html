@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Mi cuenta · E-SIMULA 24H Paddock</title>
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/panel-profesor.css">
     <link rel="icon" href="icons/icon-192.png">
 </head>
 <body class="login-page acceso-clase">
@@ -15,49 +16,56 @@
             <p id="estado" role="status">Comprobando sesión…</p>
 
             <section id="inscripcion" aria-labelledby="tituloInscripcion" hidden>
-                <h1 id="tituloInscripcion">Inserta tu código</h1>
-                <p id="ayudaCodigo">Introduce el código de clase que te han dado.</p>
+                <h1 id="tituloInscripcion">Introduce tu código</h1>
+
 
                 <form id="formularioInscripcion">
                     <label for="codigoClase">Código de clase
                         <input id="codigoClase" class="codigo-clase" autocomplete="off" autocapitalize="characters"
-                            spellcheck="false" placeholder="J7K4M2" aria-describedby="ayudaCodigo" required>
+                            spellcheck="false" placeholder="J7K4M2" required>
                     </label>
                     <p class="err" id="mensajeInscripcion" role="status" hidden></p>
                     <button type="submit">Continuar</button>
                 </form>
             </section>
 
-            <section id="cuenta" aria-labelledby="tituloCuenta" hidden>
-                <h1 id="tituloCuenta">Mi cuenta</h1>
-                <p id="claseActual"></p>
-                <button id="demo" type="button">Entrar en el simulador</button>
-            </section>
-
             <section id="panelProfesor" aria-labelledby="tituloProfesor" hidden>
-                <h1 id="tituloProfesor">Mi clase</h1>
                 <p id="avisoClasesProfesor" role="status" hidden></p>
                 <div id="claseProfesor" hidden>
-                    <p>Código de alumnos <strong><code id="codigoAlumnos"></code></strong></p>
-                    <p id="resumenClase"></p>
-                    <h2>Equipos</h2>
-                    <p id="sinEquipos">Todavía no hay equipos.</p>
-                    <ul id="equiposClase"></ul>
-                    <h2>Crear equipo</h2>
-                    <form id="formularioEquipo">
-                        <label for="nombreEquipo">Nombre del equipo
-                            <input id="nombreEquipo" maxlength="100" required>
-                        </label>
-                        <label for="partidaEquipo">Partida
-                            <select id="partidaEquipo"></select>
-                        </label>
-                        <fieldset id="alumnosEquipo">
-                            <legend>Elige 2 o 3 alumnos sin equipo</legend>
-                            <div id="opcionesAlumnos"></div>
-                        </fieldset>
-                        <p id="avisoEquipo" role="status" hidden></p>
-                        <button id="crearEquipo" type="submit">Crear equipo</button>
-                    </form>
+                    <h1 id="tituloProfesor">Mi clase</h1>
+                    <div class="datosClase">
+                        Código de alumnos <code id="codigoAlumnos"></code>
+                        <button id="copiarCodigo" type="button">Copiar código</button>
+                        <span id="resumenClase"></span>
+                    </div>
+                    <div class="columnas">
+                        <section>
+                            <h2>Alumnos</h2>
+                            <ul id="alumnosClase"></ul>
+                        </section>
+                        <section>
+                            <div class="acciones">
+                                <h2>Equipos</h2>
+                                <button id="nuevoEquipo" aria-expanded="false" aria-controls="formularioEquipo">Crear equipo</button>
+                            </div>
+                            <p id="avisoEquipo" role="status" hidden></p>
+                            <form id="formularioEquipo" hidden>
+                                <label for="nombreEquipo">Nombre del equipo
+                                    <input id="nombreEquipo" maxlength="100" required>
+                                </label>
+                                <label for="partidaEquipo">Partida
+                                    <select id="partidaEquipo"></select>
+                                </label>
+                                <fieldset id="alumnosEquipo">
+                                    <legend>Elige 2 o 3 alumnos sin equipo</legend>
+                                    <div id="opcionesAlumnos"></div>
+                                </fieldset>
+                                <button id="crearEquipo" type="submit">Guardar equipo</button>
+                            </form>
+                            <p id="sinEquipos">Todavía no hay equipos.</p>
+                            <ul id="equiposClase"></ul>
+                        </section>
+                    </div>
                 </div>
             </section>
 

@@ -19,6 +19,7 @@ type UsuarioGoogle = {
 // La clase, el equipo y el rol se leen de PostgreSQL para reflejar los cambios de asignación.
 const seleccionPerfil = {
     id: true,
+    classes_professor: { take: 1, select: { nom: true } },
     classe: { select: { nom: true } },
     equip: { select: { nom: true } },
     rols: { where: { rol: { nom: { in: ['admin', 'profesor'] } } }, select: { rol: { select: { nom: true } } } }
@@ -31,7 +32,7 @@ function buscarPerfil(googleId: string) {
 function obtenerRoles(perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
     return {
         admin: perfil.rols.some(({ rol }) => rol.nom === 'admin'),
-        profesor: perfil.rols.some(({ rol }) => rol.nom === 'profesor')
+        profesor: perfil.classes_professor.length > 0 && perfil.rols.some(({ rol }) => rol.nom === 'profesor')
     };
 }
 
@@ -40,7 +41,7 @@ function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnT
     return {
         ...usuario,
         rol: admin ? 'admin' : profesor ? 'profesor' : 'alumno',
-        clase: perfil.classe?.nom ?? null,
+        clase: profesor ? perfil.classes_professor[0].nom : perfil.classe?.nom ?? null,
         equipo: perfil.equip?.nom ?? null
     };
 }
@@ -169,6 +170,8 @@ export function authGoogle(clientId: string, origin: string) {
     async function protegerPantallas(req: Request, res: Response, next: NextFunction) {
         const pagina = req.path.toLowerCase();
         const panelAdmin = pagina === '/pages/administracion-clases.html';
+        const panelDemo = ['/pages/admin.html', '/pages/profesor.html',
+            '/pages/gestion-admin.html', '/pages/gestion-profesor.html'].includes(pagina);
         // La pantalla de inscripción debe seguir accesible aunque el alumno todavía no tenga clase.
         if (pagina === '/pages/google-perfil.html' ||
             (pagina !== '/index.html' && !pagina.startsWith('/pages/'))) {
@@ -189,8 +192,13 @@ export function authGoogle(clientId: string, origin: string) {
         if (!perfil) {
             cerrarSesion(req, res);
             res.redirect('/pages/login.html');
-        } else if (!obtenerRoles(perfil).admin && (panelAdmin || !perfil.classe)) {
-            // Aunque se conozca la dirección, el panel requiere un rol de administrador.
+            return;
+        }
+
+        const { admin, profesor } = obtenerRoles(perfil);
+        if (admin && !panelAdmin) {
+            res.redirect('/pages/administracion-clases.html');
+        } else if (!admin && (panelAdmin || panelDemo || profesor || !perfil.classe || pagina === '/pages/login.html')) {
             res.redirect('/pages/google-perfil.html');
         } else {
             next();

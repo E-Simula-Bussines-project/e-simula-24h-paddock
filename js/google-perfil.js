@@ -1,7 +1,8 @@
 (function () {
     const estado = document.querySelector('#estado');
     const inscripcion = document.querySelector('#inscripcion');
-    const cuenta = document.querySelector('#cuenta');
+    const nuevoEquipo = document.querySelector('#nuevoEquipo');
+    const copiarCodigo = document.querySelector('#copiarCodigo');
     const formularioInscripcion = document.querySelector('#formularioInscripcion');
     const panelProfesor = document.querySelector('#panelProfesor');
     const claseProfesor = document.querySelector('#claseProfesor');
@@ -16,61 +17,71 @@
     const avisoClasesProfesor = document.querySelector('#avisoClasesProfesor');
     const api = (ruta) => new URL('api/auth/' + ruta, document.baseURI).href;
     const login = () => location.replace(new URL('pages/login.html', document.baseURI).href);
-    async function enviarFormulario(ruta, datos, formulario, mensaje, alCompletar) {
-        const boton = formulario.querySelector('button');
-        boton.disabled = true;
-        mensaje.hidden = true;
+    function abrirFormulario(abierto) {
+        formularioEquipo.hidden = !abierto;
+        nuevoEquipo.textContent = abierto ? 'Cancelar' : 'Crear equipo';
+        nuevoEquipo.setAttribute('aria-expanded', String(abierto));
+        avisoEquipo.hidden = true;
+        if (abierto)
+            nombreEquipo.focus();
+    }
+    nuevoEquipo.addEventListener('click', () => abrirFormulario(formularioEquipo.hidden));
+    copiarCodigo.addEventListener('click', async () => {
+        const codigo = document.querySelector('#codigoAlumnos');
         try {
-            const respuesta = await fetch(api(ruta), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(datos)
-            });
-            if (respuesta.status === 401)
-                return login();
-            if (!respuesta.ok) {
-                const datosError = await respuesta.json().catch(() => null);
-                throw new Error(datosError?.error || 'No se pudo completar la petición.');
+            await navigator.clipboard.writeText(codigo.textContent);
+            copiarCodigo.textContent = 'Copiado';
+        }
+        catch {
+            copiarCodigo.textContent = 'Copia el código manualmente';
+        }
+        setTimeout(() => copiarCodigo.textContent = 'Copiar código', 2500);
+    });
+    function mostrarAlumnos(clase) {
+        const lista = document.querySelector('#alumnosClase');
+        lista.replaceChildren();
+        const equipos = clase.partides.flatMap(partida => partida.equips);
+        for (const alumno of clase.alumnes) {
+            const fila = document.createElement('li');
+            const identidad = document.createElement('div');
+            const nombre = document.createElement('strong');
+            nombre.textContent = alumno.nom || alumno.correu;
+            const correo = document.createElement('small');
+            correo.textContent = alumno.correu;
+            identidad.append(nombre, correo);
+            if (alumno.foto_url?.startsWith('https://')) {
+                const foto = document.createElement('img');
+                foto.src = alumno.foto_url;
+                foto.alt = '';
+                foto.referrerPolicy = 'no-referrer';
+                fila.append(foto);
             }
-            const { rol } = await respuesta.json();
-            alCompletar(rol);
+            else {
+                const inicial = document.createElement('b');
+                inicial.textContent = nombre.textContent.charAt(0).toUpperCase();
+                fila.append(inicial);
+            }
+            const equipo = document.createElement('span');
+            equipo.textContent = equipos.find(item => item.id === alumno.equip_id)?.nom ?? 'Sin equipo';
+            if (alumno.equip_id === null)
+                equipo.className = 'libre';
+            fila.append(identidad, equipo);
+            lista.append(fila);
         }
-        catch (error) {
-            mensaje.textContent = error instanceof Error ? error.message : 'No se pudo completar la petición.';
-            mensaje.hidden = false;
-        }
-        finally {
-            boton.disabled = false;
+        if (!clase.alumnes.length) {
+            const vacio = document.createElement('li');
+            vacio.textContent = 'Todavía no hay alumnos inscritos.';
+            lista.append(vacio);
         }
     }
     function mostrarClaseProfesor(clase) {
         claseActualId = clase.id;
+        mostrarAlumnos(clase);
         document.querySelector('#tituloProfesor').textContent = clase.nom;
         document.querySelector('#codigoAlumnos').textContent = clase.codi_alumne;
         const disponibles = clase.alumnes.filter(alumno => alumno.equip_id === null);
         document.querySelector('#resumenClase').textContent =
             'Alumnos inscritos: ' + clase.alumnes.length + ' · Sin equipo: ' + disponibles.length;
-        const alumnosClase = document.querySelector('#alumnosClase');
-        alumnosClase.replaceChildren();
-        for (const alumno of clase.alumnes) {
-            const fila = document.createElement('li');
-            if (alumno.foto_url?.startsWith('https://')) {
-                const fotoAlumno = document.createElement('img');
-                fotoAlumno.src = alumno.foto_url;
-                fotoAlumno.alt = '';
-                fotoAlumno.width = 32;
-                fotoAlumno.height = 32;
-                fila.append(fotoAlumno, ' ');
-            }
-            const nombre = alumno.nom && alumno.nom !== alumno.correu ? alumno.nom + ' · ' : '';
-            fila.append(nombre + alumno.correu);
-            alumnosClase.append(fila);
-        }
-        if (clase.alumnes.length === 0) {
-            const fila = document.createElement('li');
-            fila.textContent = 'Todavía no hay alumnos en esta clase.';
-            alumnosClase.append(fila);
-        }
         const partidaAnterior = partidaEquipo.value;
         partidaEquipo.replaceChildren();
         listaEquipos.replaceChildren();
@@ -81,7 +92,11 @@
                 const miembros = clase.alumnes
                     .filter(alumno => alumno.equip_id === equipo.id)
                     .map(alumno => alumno.nom || alumno.correu);
-                fila.textContent = equipo.nom + ' (' + partida.nom + ') · ' + miembros.join(', ');
+                const titulo = document.createElement('strong');
+                titulo.textContent = equipo.nom;
+                const detalle = document.createElement('small');
+                detalle.textContent = partida.nom;
+                fila.append(titulo, detalle, miembros.join(' · '));
                 listaEquipos.append(fila);
             }
         }
@@ -120,12 +135,12 @@
             return login();
         if (!respuesta.ok) {
             const datos = await respuesta.json().catch(() => null);
+            avisoClasesProfesor.hidden = true;
             throw new Error(datos?.error || 'No se pudo cargar tu clase.');
         }
         const { clases } = await respuesta.json();
         if (clases.length === 0) {
-            avisoClasesProfesor.textContent = 'Introduce el código de profesor para vincular tu clase.';
-            inscripcion.hidden = false;
+            location.reload();
             return;
         }
         avisoClasesProfesor.hidden = true;
@@ -154,16 +169,17 @@
             document.querySelector('#pieCuenta').hidden = false;
             estado.hidden = true;
             inscripcion.hidden = true;
-            cuenta.hidden = true;
-            if (usuario.rol === 'profesor') {
-                await cargarClaseProfesor();
-            }
-            else if (!usuario.clase) {
+            if (usuario.clase === null) {
                 inscripcion.hidden = false;
             }
+            else if (usuario.rol === 'profesor') {
+                document.body.className = 'panelDocente';
+                document.title = usuario.clase + ' · E-SIMULA';
+                document.querySelector('.brand').append(document.querySelector('#pieCuenta'));
+                await cargarClaseProfesor();
+            }
             else {
-                document.querySelector('#claseActual').textContent = 'Clase: ' + usuario.clase;
-                cuenta.hidden = false;
+                abrirSimulador();
             }
         }
         catch (error) {
@@ -173,19 +189,36 @@
             estado.hidden = false;
         }
     }
-    formularioInscripcion.addEventListener('submit', evento => {
+    formularioInscripcion.addEventListener('submit', async (evento) => {
         evento.preventDefault();
         const codigo = formularioInscripcion.querySelector('#codigoClase').value.trim();
         const mensaje = document.querySelector('#mensajeInscripcion');
-        void enviarFormulario('inscripcion-clase', { codigo }, formularioInscripcion, mensaje, rol => {
-            if (rol === 'profesor') {
-                formularioInscripcion.reset();
-                void cargarCuenta();
+        const boton = formularioInscripcion.querySelector('button');
+        boton.disabled = true;
+        mensaje.hidden = true;
+        try {
+            const respuesta = await fetch(api('inscripcion-clase'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo })
+            });
+            if (respuesta.status === 401)
+                return login();
+            if (!respuesta.ok) {
+                const datos = await respuesta.json().catch(() => null);
+                throw new Error(datos?.error || 'No se pudo comprobar el código.');
             }
-            else {
-                abrirSimulador();
-            }
-        });
+            // Volvemos a leer la sesión con la clase y el rol ya guardados.
+            inscripcion.hidden = true;
+            await cargarCuenta();
+        }
+        catch (error) {
+            mensaje.textContent = error instanceof Error ? error.message : 'No se pudo comprobar el código.';
+            mensaje.hidden = false;
+        }
+        finally {
+            boton.disabled = false;
+        }
     });
     formularioEquipo.addEventListener('submit', async (evento) => {
         evento.preventDefault();
@@ -198,6 +231,7 @@
             avisoEquipo.textContent = 'Selecciona 2 o 3 alumnos.';
             return;
         }
+        nuevoEquipo.disabled = true;
         crearEquipo.disabled = true;
         avisoEquipo.textContent = 'Guardando equipo…';
         try {
@@ -216,6 +250,8 @@
             if (!respuesta.ok)
                 throw new Error(datos?.error || 'No se pudo crear el equipo.');
             nombreEquipo.value = '';
+            abrirFormulario(false);
+            avisoEquipo.hidden = false;
             avisoEquipo.textContent = 'Equipo creado.';
             try {
                 await cargarClaseProfesor();
@@ -228,6 +264,9 @@
         catch (error) {
             avisoEquipo.textContent = error instanceof Error ? error.message : 'No se pudo crear el equipo.';
             crearEquipo.disabled = false;
+        }
+        finally {
+            nuevoEquipo.disabled = false;
         }
     });
     document.querySelector('#logout').addEventListener('click', async () => {
@@ -244,9 +283,13 @@
         }
     });
     function abrirSimulador() {
+        sessionStorage.setItem('paddock-google', '1');
         sessionStorage.setItem('paddock-rol', 'alumno');
         location.replace(new URL('index.html', document.baseURI).href);
     }
-    document.querySelector('#demo').addEventListener('click', abrirSimulador);
+    window.addEventListener('pageshow', evento => {
+        if (evento.persisted)
+            location.reload();
+    });
     void cargarCuenta();
 })();

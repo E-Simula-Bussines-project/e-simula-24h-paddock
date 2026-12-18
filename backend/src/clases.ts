@@ -239,7 +239,7 @@ export function registrarRutasClases(
                     });
                 }
 
-                // El esquema valida los 2 o 3 miembros al terminar la transacción.
+                // Si falla una asignación, se deshacen también el equipo y la posible primera partida.
                 const equipo = await tx.equip.create({
                     data: { nom: nombre, partida_id: partida.id },
                     select: { id: true }
@@ -307,15 +307,27 @@ export function registrarRutasClases(
             return;
         }
 
-        if (codigoProfesor) {
+        try {
             const vinculada = await prisma.$transaction(async tx => {
-                // Dos códigos enviados a la vez para el mismo profesor deben comprobarse por turnos.
-                await tx.$queryRaw`SELECT id FROM public.usuari WHERE id = ${cuenta.id} FOR UPDATE`;
-                const otraClase = await tx.classe.findFirst({
-                    where: { professor_id: cuenta.id, id: { not: clase.id } },
+                // Ambos códigos bloquean la misma cuenta para evitar dos altas simultáneas.
+                const [usuario] = await tx.$queryRaw<{ classe_id: number | null }[]>`
+                    SELECT classe_id FROM public.usuari WHERE id = ${cuenta.id} FOR UPDATE
+                `;
+                if (!usuario || usuario.classe_id !== null) return 'otraClase';
+
+                const impartida = await tx.classe.findFirst({
+                    where: { professor_id: cuenta.id },
                     select: { id: true }
                 });
-                if (otraClase) return 'otraClase';
+                if (impartida) return 'otraClase';
+
+                if (!codigoProfesor) {
+                    await tx.usuari.update({
+                        where: { id: cuenta.id },
+                        data: { classe_id: clase.id }
+                    });
+                    return 'alumno';
+                }
 
                 const resultado = await tx.classe.updateMany({
                     where: {
@@ -331,7 +343,7 @@ export function registrarRutasClases(
                 const rolProfesor = await tx.rol.findUniqueOrThrow({ where: nombreRol });
                 const asignacion = { usuari_id: cuenta.id, rol_id: rolProfesor.id };
                 await tx.usuari_rol.createMany({ data: asignacion, skipDuplicates: true });
-                return 'vinculada';
+                return 'profesor';
             });
 
             if (vinculada === 'otraClase') {
@@ -343,26 +355,7 @@ export function registrarRutasClases(
                 return;
             }
 
-            res.json({ rol: 'profesor' });
-            return;
-        }
-
-        if (cuenta.profesor) {
-            res.status(409).json({ error: 'Tu cuenta ya es de profesor. Usa el código de profesor de la clase.' });
-            return;
-        }
-
-        // El filtro classe_id evita que un segundo código cambie una inscripción existente.
-        try {
-            const resultado = await prisma.usuari.updateMany({
-                where: { id: cuenta.id, classe_id: null },
-                data: { classe_id: clase.id }
-            });
-            if (resultado.count === 0) {
-                res.status(409).json({ error: 'Ya estás inscrito en una clase.' });
-                return;
-            }
-            res.json({ rol: 'alumno' });
+            res.json({ rol: vinculada });
         } catch (error) {
             // La clase pudo eliminarse entre la búsqueda del código y la inscripción.
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {

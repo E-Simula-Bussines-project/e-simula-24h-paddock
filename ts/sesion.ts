@@ -8,11 +8,18 @@
     // La cabecera está en el cuerpo de la página. Esperamos a que exista antes de buscarla.
     document.addEventListener('DOMContentLoaded', async () => {
         const nombreCabecera = document.querySelector<HTMLElement>('#nombreCabecera');
-        if (!nombreCabecera) return;
+        const accesoGoogle = sessionStorage.getItem('paddock-google') === '1';
+        if (!nombreCabecera && !accesoGoogle) return;
+        const selectorDemo = document.querySelector<HTMLElement>('#demo-role');
+        if (selectorDemo && accesoGoogle) selectorDemo.hidden = true;
 
         try {
             const respuesta = await fetch('/api/auth/me');
-            if (!respuesta.ok) return;
+            if (respuesta.status === 401 && accesoGoogle) {
+                location.replace(new URL('pages/login.html', document.baseURI).href);
+                return;
+            }
+            if (!respuesta.ok || !nombreCabecera) return;
 
             const { usuario } = await respuesta.json();
             nombreCabecera.textContent = usuario.nombre;
@@ -26,3 +33,20 @@
         }
     });
 
+
+// El enlace del simulador también debe cerrar la cookie de Google.
+document.addEventListener('click', async evento => {
+    if (!(evento.target instanceof Element)) return;
+    const enlace = evento.target.closest<HTMLAnchorElement>('a[href="pages/login.html"]');
+    if (!enlace || !sessionStorage.getItem('paddock-google')) return;
+    evento.preventDefault();
+    try {
+        const respuesta = await fetch(new URL('api/auth/logout', document.baseURI), { method: 'POST' });
+        if (!respuesta.ok) throw new Error();
+        sessionStorage.removeItem('paddock-google');
+        sessionStorage.removeItem('paddock-rol');
+        location.replace(enlace.href);
+    } catch {
+        alert('No se pudo cerrar la sesión. Inténtalo otra vez.');
+    }
+});
