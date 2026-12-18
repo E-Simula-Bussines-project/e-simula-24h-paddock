@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { esDemo, prepararDemo, rolesDemo } from './demo.js';
+import type { RolDemo } from './demo.js';
 import { prisma } from './db.js';
 import type { Prisma } from './generated/prisma/client.js';
 import { registrarRutasClases } from './clases.js';
@@ -51,6 +53,12 @@ function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnT
 export function authGoogle(clientId: string, origin: string) {
     const router = Router();
     const google = new OAuth2Client(clientId);
+    // La demo está desactivada si no se configura un secreto privado suficientemente largo.
+    const codigoDemo = process.env.DEMO_ACCESS_CODE || '';
+    const demoDisponible = codigoDemo.length >= 16;
+    let intentosDemo = 0;
+    let inicioVentana = Date.now();
+    const hash = (valor: string) => createHash('sha256').update(valor).digest();
     // Las sesiones duran una hora y se pierden al reiniciar el servidor.
     const sesiones = new Map<string, { usuario: UsuarioGoogle; expira: number }>();
     const nonces = new Map<string, number>();
@@ -90,6 +98,51 @@ export function authGoogle(clientId: string, origin: string) {
         next();
     });
 
+    function iniciarSesion(req: Request, res: Response, usuario: UsuarioGoogle) {
+        cerrarSesion(req, res);
+        const id = randomBytes(32).toString('hex');
+        sesiones.set(id, { usuario, expira: Date.now() + SESSION_MS });
+        res.cookie(sessionName, id, { ...cookie, maxAge: SESSION_MS });
+    }
+
+    router.post('/demo', async (req, res) => {
+        if (!demoDisponible) {
+            res.status(404).json({ error: 'La demostración no está habilitada.' });
+            return;
+        }
+        if (Date.now() - inicioVentana >= 60_000) {
+            inicioVentana = Date.now();
+            intentosDemo = 0;
+        }
+        const rol = req.body?.rol;
+        const codigo = req.body?.codigo;
+        if (intentosDemo >= 10) {
+            res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
+            return;
+        }
+        if (!rolesDemo.includes(rol) || typeof codigo !== 'string' ||
+            !timingSafeEqual(hash(codigo), hash(codigoDemo))) {
+            intentosDemo++;
+            res.status(401).json({ error: 'Código de demostración incorrecto.' });
+            return;
+        }
+        try {
+            const cuenta = await prepararDemo(rol as RolDemo);
+            const usuario: UsuarioGoogle = {
+                googleId: cuenta.google_id!,
+                nombre: cuenta.nom || cuenta.correu,
+                email: cuenta.correu
+            };
+            const perfil = await buscarPerfil(usuario.googleId);
+            if (!perfil) throw new Error('No existe el perfil demo.');
+            iniciarSesion(req, res, usuario);
+            res.json({ usuario: datosPerfil(usuario, perfil) });
+        } catch (error) {
+            console.error('Error preparando la demo:', error instanceof Error ? error.message : 'Error desconocido');
+            res.status(503).json({ error: 'No se ha podido preparar la demostración. Contacta con el equipo.' });
+        }
+    });
+
     router.get('/config', (req, res) => {
         const anterior = leerCookie(req, nonceName);
         if (anterior) nonces.delete(anterior);
@@ -97,7 +150,7 @@ export function authGoogle(clientId: string, origin: string) {
         const nonce = randomBytes(32).toString('hex');
         nonces.set(nonce, Date.now() + NONCE_MS);
         res.cookie(nonceName, nonce, { ...cookie, maxAge: NONCE_MS });
-        res.json({ clientId, nonce });
+        res.json({ clientId, nonce, demoDisponible });
     });
 
     router.post('/google', async (req, res) => {
@@ -112,7 +165,7 @@ export function authGoogle(clientId: string, origin: string) {
         try {
             const ticket = await google.verifyIdToken({ idToken: req.body.credential, audience: clientId });
             const datos = ticket.getPayload();
-            if (!datos?.sub || !datos.email || !datos.email_verified || datos.nonce !== nonce) {
+            if (!datos?.sub || esDemo(datos.sub) || !datos.email || !datos.email_verified || datos.nonce !== nonce) {
                 res.status(401).json({ error: 'No se ha podido verificar tu cuenta.' });
                 return;
             }
@@ -146,11 +199,7 @@ export function authGoogle(clientId: string, origin: string) {
                 nombre: datos.name || datos.email,
                 email: datos.email
             };
-            cerrarSesion(req, res);
-            const id = randomBytes(32).toString('hex');
-            sesiones.set(id, { usuario, expira: Date.now() + SESSION_MS });
-            // La cookie guarda el identificador de la sesión. Los datos de la cuenta quedan en el servidor.
-            res.cookie(sessionName, id, { ...cookie, maxAge: SESSION_MS });
+            iniciarSesion(req, res, usuario);
             res.json({ usuario: datosPerfil(usuario, perfil) });
         } catch {
             res.status(401).json({ error: 'Google no ha podido verificar tu identidad. Recarga e inténtalo otra vez.' });
@@ -181,7 +230,7 @@ export function authGoogle(clientId: string, origin: string) {
     registrarRutasClases(router, async req => {
         const usuario = sesion(req);
         const perfil = usuario && await buscarPerfil(usuario.googleId);
-        return perfil ? { id: perfil.id, ...obtenerRoles(perfil) } : null;
+        return perfil && usuario ? { id: perfil.id, ...obtenerRoles(perfil), demo: esDemo(usuario.googleId) } : null;
     });
 
     router.post('/logout', (req, res) => {
