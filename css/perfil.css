@@ -106,8 +106,7 @@ body.perfil-alumno .rolebar,body.perfil-alumno #who{display:none!important}
 }
 #equipoPerfilAlumno span {
     color: var(--brand);
-    font-size: .72em;
-    font-weight: 700;
+    font: inherit;
 }
 #tituloCompaneros {
     margin: 24px 0 8px;

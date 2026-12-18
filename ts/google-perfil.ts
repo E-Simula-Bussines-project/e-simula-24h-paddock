@@ -26,7 +26,7 @@
 
     function abrirFormulario(abierto: boolean) {
         formularioEquipo.hidden = !abierto;
-        nuevoEquipo.textContent = abierto ? 'Cancelar' : 'Crear equipo';
+        nuevoEquipo.textContent = abierto ? 'Cancelar' : 'Crear escudería';
         nuevoEquipo.setAttribute('aria-expanded', String(abierto));
         avisoEquipo.hidden = true;
         if (abierto) nombreEquipo.focus();
@@ -58,19 +58,11 @@
             correo.textContent = alumno.correu;
             identidad.append(nombre, correo);
 
-            if (alumno.foto_url?.startsWith('https://')) {
-                const foto = document.createElement('img');
-                foto.src = alumno.foto_url;
-                foto.alt = '';
-                foto.referrerPolicy = 'no-referrer';
-                fila.append(foto);
-            } else {
-                const inicial = document.createElement('b');
-                inicial.textContent = nombre.textContent.charAt(0).toUpperCase();
-                fila.append(inicial);
-            }
+            const foto = document.createElement('img');
+            mostrarFotoUsuario(foto, alumno.foto_url, alumno.nom || alumno.correu);
+            fila.append(foto);
             const equipo = document.createElement('span');
-            equipo.textContent = equipos.find(item => item.id === alumno.equip_id)?.nom ?? 'Sin equipo';
+            equipo.textContent = equipos.find(item => item.id === alumno.equip_id)?.nom ?? 'Sin escudería';
             if (alumno.equip_id === null) equipo.className = 'libre';
             fila.append(identidad, equipo);
             lista.append(fila);
@@ -90,7 +82,7 @@
 
         const disponibles = clase.alumnes.filter(alumno => alumno.equip_id === null);
         document.querySelector<HTMLElement>('#resumenClase')!.textContent =
-            'Alumnos inscritos: ' + clase.alumnes.length + ' · Sin equipo: ' + disponibles.length;
+            'Alumnos inscritos: ' + clase.alumnes.length + ' · Sin escudería: ' + disponibles.length;
 
         const partidaAnterior = partidaEquipo.value;
         partidaEquipo.replaceChildren();
@@ -133,7 +125,7 @@
         crearEquipo.disabled = disponibles.length < 2;
         if (disponibles.length < 2) {
             const mensaje = document.createElement('p');
-            mensaje.textContent = 'Necesitas al menos 2 alumnos sin equipo.';
+            mensaje.textContent = 'Necesitas al menos 2 alumnos sin escudería.';
             opcionesAlumnos.append(mensaje);
         }
         claseProfesor.hidden = false;
@@ -177,10 +169,7 @@
             document.querySelector<HTMLElement>('#email')!.textContent = usuario.email || '';
 
             const foto = document.querySelector<HTMLImageElement>('#foto')!;
-            if (typeof usuario.foto === 'string' && usuario.foto.startsWith('https://')) {
-                foto.src = usuario.foto;
-                foto.hidden = false;
-            }
+            mostrarFotoUsuario(foto, usuario.foto, usuario.nombre);
             document.querySelector<HTMLElement>('#pieCuenta')!.hidden = false;
             estado.hidden = true;
 
@@ -250,7 +239,7 @@
 
         nuevoEquipo.disabled = true;
         crearEquipo.disabled = true;
-        avisoEquipo.textContent = 'Guardando equipo…';
+        avisoEquipo.textContent = 'Guardando escudería…';
         try {
             const respuesta = await fetch(api('clases-profesor/' + claseActualId + '/equipos'), {
                 method: 'POST',
@@ -263,20 +252,20 @@
             });
             if (respuesta.status === 401) return login();
             const datos = await respuesta.json().catch(() => null);
-            if (!respuesta.ok) throw new Error(datos?.error || 'No se pudo crear el equipo.');
+            if (!respuesta.ok) throw new Error(datos?.error || 'No se pudo crear la escudería.');
 
             nombreEquipo.value = '';
             abrirFormulario(false);
             avisoEquipo.hidden = false;
-            avisoEquipo.textContent = 'Equipo creado.';
+            avisoEquipo.textContent = 'Escudería creada.';
             try {
                 await cargarClaseProfesor();
             } catch {
-                avisoEquipo.textContent = 'Equipo creado. Recarga la página para ver la lista actualizada.';
+                avisoEquipo.textContent = 'Escudería creada. Recarga la página para ver la lista actualizada.';
                 avisoClasesProfesor.hidden = true;
             }
         } catch (error) {
-            avisoEquipo.textContent = error instanceof Error ? error.message : 'No se pudo crear el equipo.';
+            avisoEquipo.textContent = error instanceof Error ? error.message : 'No se pudo crear la escudería.';
             crearEquipo.disabled = false;
         } finally {
             nuevoEquipo.disabled = false;

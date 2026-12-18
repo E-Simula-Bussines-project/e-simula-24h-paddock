@@ -215,7 +215,7 @@ export function registrarRutasClases(
             return;
         }
 
-        const alumnosOcupados = new Error('Algún alumno ya tiene equipo o no pertenece a esta clase.');
+        const alumnosOcupados = new Error('Algún alumno ya tiene escudería o no pertenece a esta clase.');
 
         try {
             const resultado = await prisma.$transaction(async tx => {
@@ -258,7 +258,7 @@ export function registrarRutasClases(
             } else if (resultado === 'partida') {
                 res.status(409).json({ error: 'Selecciona una partida de tu clase y vuelve a intentarlo.' });
             } else {
-                res.status(201).json({ mensaje: 'Equipo creado.' });
+                res.status(201).json({ mensaje: 'Escudería creada.' });
             }
         } catch (error) {
             if (error !== alumnosOcupados) throw error;

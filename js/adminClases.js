@@ -89,13 +89,10 @@
                 for (const alumno of inscritos) {
                     const item = document.createElement('li');
                     item.className = 'filaAlumno';
-                    if (alumno.foto_url?.startsWith('https://')) {
-                        const fotoAlumno = document.createElement('img');
-                        fotoAlumno.className = 'fotoAlumno';
-                        fotoAlumno.src = alumno.foto_url;
-                        fotoAlumno.alt = '';
-                        item.append(fotoAlumno);
-                    }
+                    const fotoAlumno = document.createElement('img');
+                    fotoAlumno.className = 'fotoAlumno';
+                    mostrarFotoUsuario(fotoAlumno, alumno.foto_url, alumno.nom || alumno.correu);
+                    item.append(fotoAlumno);
                     const datosAlumno = document.createElement('div');
                     datosAlumno.className = 'datosAlumno';
                     if (alumno.nom && alumno.nom !== alumno.correu) {

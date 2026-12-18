@@ -3,9 +3,7 @@
     const contenedor = document.querySelector<HTMLElement>('#navegacionGestion')!;
     const esAdmin = contenedor.dataset.rol === 'admin';
     const inicio = esAdmin ? 'pages/administracion-clases.html' : 'pages/google-perfil.html';
-    const enlaces = esAdmin
-        ? [['Clases', inicio], ['Nueva clase', '#tituloNueva'], ['Clases creadas', '#tituloListado']]
-        : [['Mi clase', inicio], ['Alumnos', '#tituloAlumnos'], ['Equipos', '#tituloEquipos']];
+    const seccion = esAdmin ? 'Clases' : 'Mi clase';
 
     contenedor.innerHTML = `
         <header class="bar">
@@ -19,6 +17,7 @@
                     <img class="official-logo" src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock">
                 </a>
                 <div class="header-right">
+                    <button class="client-help" type="button" id="${esAdmin ? 'cerrarSesion' : 'salirProfesor'}">Cerrar sesión</button>
                     <a class="usr" href="${inicio}">
                         <span><b id="nombreGestion"></b></span>
                         <img id="fotoGestion" alt="" referrerpolicy="no-referrer" hidden>
@@ -27,32 +26,17 @@
             </div>
         </header>
         <nav id="main-menu" class="nav side-nav" aria-label="${esAdmin ? 'Administración' : 'Profesorado'}">
-            <a href="pages/login.html" id="${esAdmin ? 'cerrarSesion' : 'salirProfesor'}" title="Cerrar sesión">
-                <b class="client-num">↪</b><span>Cerrar sesión</span>
+            <a href="${inicio}" title="${seccion}" aria-current="page">
+                <b class="client-num">0</b><span>${seccion}</span>
             </a>
-            <div class="sidebar-bottom"><span>TEMPORADA DE RESISTENCIA</span><b>12 rondas · 3 carreras</b></div>
         </nav>
         <button type="button" class="menu-backdrop" id="menu-backdrop" aria-label="Cerrar menú" tabindex="-1"></button>`;
 
-    const menu = contenedor.querySelector('nav')!;
-    const salir = menu.querySelector('a')!;
-    enlaces.forEach(([nombre, destino], indice) => {
-        const enlace = document.createElement('a');
-        // Con <base href="../"> los fragmentos necesitan la ruta de la página.
-        enlace.href = destino.startsWith('#') ? inicio + destino : destino;
-        enlace.title = nombre;
-        enlace.innerHTML = `<b class="client-num">${indice}</b><span>${nombre}</span>`;
-        if (indice === 0) enlace.setAttribute('aria-current', 'page');
-        menu.insertBefore(enlace, salir);
-    });
 })();
 
 function mostrarNavegacionGestion(usuario: { nombre: string; foto: string | null }) {
     document.querySelector('#nombreGestion')!.textContent = usuario.nombre;
     const foto = document.querySelector<HTMLImageElement>('#fotoGestion')!;
-    if (usuario.foto?.startsWith('https://')) {
-        foto.src = usuario.foto;
-        foto.hidden = false;
-    }
+    mostrarFotoUsuario(foto, usuario.foto, usuario.nombre);
     document.querySelector<HTMLElement>('#navegacionGestion')!.hidden = false;
 }

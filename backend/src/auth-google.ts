@@ -13,12 +13,12 @@ type UsuarioGoogle = {
     googleId: string;
     nombre: string;
     email: string;
-    foto: string | null;
 };
 
 // La clase, el equipo y el rol se leen de PostgreSQL para reflejar los cambios de asignación.
 const seleccionPerfil = {
     id: true,
+    foto_url: true,
     classes_professor: { take: 1, select: { nom: true } },
     classe: { select: { nom: true } },
     equip: { select: { id: true, nom: true } },
@@ -41,6 +41,7 @@ function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnT
     const { admin, profesor } = obtenerRoles(perfil);
     return {
         ...usuario,
+        foto: perfil.foto_url,
         rol: admin ? 'admin' : profesor ? 'profesor' : 'alumno',
         clase: profesor ? perfil.classes_professor[0].nom : perfil.classe?.nom ?? null,
         equipo: perfil.equip?.nom ?? null
@@ -126,15 +127,24 @@ export function authGoogle(clientId: string, origin: string) {
                 },
                 update: {
                     nom: datos.name || datos.email,
-                    foto_url: datos.picture || null
+                    // Si Google no envía foto, conservamos la que ya está guardada.
+                    ...(datos.picture ? { foto_url: datos.picture } : {})
                 },
                 select: seleccionPerfil
             });
+            if (!perfil.foto_url?.trim()) {
+                const numero = String(1 + (perfil.id - 1) % 18).padStart(2, '0');
+                const ruta = 'assets/usuario-' + numero + '.webp';
+                await prisma.usuari.updateMany({
+                    where: { id: perfil.id, foto_url: perfil.foto_url },
+                    data: { foto_url: ruta }
+                });
+                perfil.foto_url = ruta;
+            }
             const usuario: UsuarioGoogle = {
                 googleId: datos.sub,
                 nombre: datos.name || datos.email,
-                email: datos.email,
-                foto: datos.picture || null
+                email: datos.email
             };
             cerrarSesion(req, res);
             const id = randomBytes(32).toString('hex');

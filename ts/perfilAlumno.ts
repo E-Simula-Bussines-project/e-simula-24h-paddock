@@ -4,26 +4,12 @@
     type Companero = { nom: string | null; foto_url: string | null };
 
     function mostrarCompaneros(lista: HTMLElement, companeros: Companero[]) {
-        for (const [indice, companero] of companeros.entries()) {
+        for (const companero of companeros) {
             const fila = document.createElement('li');
-            const nombre = companero.nom || 'Compañero de equipo';
-            const inicial = document.createElement('span');
-            inicial.textContent = nombre.charAt(0).toUpperCase();
-            inicial.setAttribute('aria-hidden', 'true');
+            const nombre = companero.nom || 'Compañero de escudería';
             const foto = document.createElement('img');
-            foto.alt = '';
-            foto.referrerPolicy = 'no-referrer';
-            const url = companero.foto_url || '';
-            // Usamos las fotos de demostración del proyecto si falta la de Google.
-            const fotoDemo = 'assets/usuario-' + String(indice + 1).padStart(2, '0') + '.webp';
-            const esLocal = /^assets\/usuario-(0[1-9]|1[0-8])\.webp$/.test(url);
-            foto.onerror = () => {
-                foto.onerror = () => foto.replaceWith(inicial);
-                foto.src = fotoDemo;
-            };
-            foto.src = url.startsWith('https://') || esLocal ? url : fotoDemo;
-            fila.append(foto);
-            fila.append(nombre);
+            mostrarFotoUsuario(foto, companero.foto_url, nombre);
+            fila.append(foto, nombre);
             lista.append(fila);
         }
     }
@@ -60,7 +46,7 @@
                 const equipo = tarjeta.querySelector('#equipoPerfilAlumno')!;
                 if (usuario.equipo) {
                     const etiqueta = document.createElement('span');
-                    etiqueta.textContent = 'Equipo: ';
+                    etiqueta.textContent = 'Escudería: ';
                     equipo.replaceChildren(etiqueta, usuario.equipo);
                     const titulo = tarjeta.querySelector<HTMLElement>('#tituloCompaneros')!;
                     const cantidad = usuario.companeros?.length ?? 0;
@@ -69,7 +55,7 @@
                     equipo.classList.remove('empty');
                     mostrarCompaneros(tarjeta.querySelector<HTMLElement>('#companerosEquipo')!, usuario.companeros ?? []);
                 } else {
-                    equipo.textContent = 'El profesor aún no te ha asignado un equipo.';
+                    equipo.textContent = 'El profesor aún no te ha asignado una escudería.';
                 }
             }
 
@@ -83,14 +69,10 @@
             cabecera.hidden = false;
 
             const foto = tarjeta.querySelector<HTMLImageElement>('#fotoPerfilAlumno')!;
-            if (typeof usuario.foto === 'string' && usuario.foto.startsWith('https://')) {
-                foto.src = usuario.foto;
-                const fotoCabecera = foto.cloneNode() as HTMLImageElement;
-                fotoCabecera.removeAttribute('id');
-                cabecera.append(fotoCabecera);
-            } else {
-                foto.parentElement!.remove();
-            }
+            mostrarFotoUsuario(foto, usuario.foto, usuario.nombre);
+            const fotoCabecera = document.createElement('img');
+            mostrarFotoUsuario(fotoCabecera, usuario.foto, usuario.nombre);
+            cabecera.append(fotoCabecera);
 
             document.querySelector('.rolebar')?.remove();
             document.querySelector('#who')?.remove();
