@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import type { Request, Response, Router } from 'express';
 import { Prisma } from './generated/prisma/client.js';
 import { prisma } from './db.js';
+import { esDemo } from './demo.js';
 
 const caracteresCodigo = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -13,7 +14,7 @@ function generarCodigo() {
 // Solo las rutas de administración usan esta selección con ambos códigos.
 const datosClaseAdmin = { id: true, nom: true, codi_alumne: true, codi_professor: true } as const;
 
-type Cuenta = { id: number; admin: boolean; profesor: boolean };
+type Cuenta = { id: number; admin: boolean; profesor: boolean; demo: boolean };
 
 export function registrarRutasClases(
     router: Router,
@@ -34,9 +35,11 @@ export function registrarRutasClases(
     }
 
     router.get('/clases', async (req, res) => {
-        if (!await exigirAdministrador(req, res)) return;
+        const admin = await exigirAdministrador(req, res);
+        if (!admin) return;
 
         const clases = await prisma.classe.findMany({
+            where: admin.demo ? { creada_per: admin.id } : {},
             orderBy: { nom: 'asc' },
             select: datosClaseAdmin
         });
@@ -44,7 +47,8 @@ export function registrarRutasClases(
     });
 
     router.get('/clases/:id/alumnos', async (req, res) => {
-        if (!await exigirAdministrador(req, res)) return;
+        const admin = await exigirAdministrador(req, res);
+        if (!admin) return;
 
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
@@ -52,8 +56,8 @@ export function registrarRutasClases(
             return;
         }
 
-        const clase = await prisma.classe.findUnique({
-            where: { id },
+        const clase = await prisma.classe.findFirst({
+            where: { id, ...(admin.demo ? { creada_per: admin.id } : {}) },
             select: {
                 alumnes: {
                     select: { nom: true, correu: true, foto_url: true },
@@ -116,7 +120,8 @@ export function registrarRutasClases(
     });
 
     router.delete('/clases/:id', async (req, res) => {
-        if (!await exigirAdministrador(req, res)) return;
+        const admin = await exigirAdministrador(req, res);
+        if (!admin) return;
 
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
@@ -126,7 +131,7 @@ export function registrarRutasClases(
 
         const resultado = await prisma.$transaction(async tx => {
             // Bloqueamos la clase mientras comprobamos si tiene alumnos o partidas.
-            const clases = await tx.$queryRaw<{ id: number }[]>`SELECT id FROM public.classe WHERE id = ${id} FOR UPDATE`;
+            const clases = await tx.$queryRaw<{ id: number }[]>`SELECT id FROM public.classe WHERE id = ${id} AND (${!admin.demo} OR creada_per = ${admin.id}) FOR UPDATE`;
             if (!clases.length) return 'no-existe';
 
             const vinculada = await tx.classe.findFirst({
@@ -277,6 +282,12 @@ export function registrarRutasClases(
             return;
         }
 
+        // Los perfiles de demo ya tienen una clase de prueba; no pueden acceder a clases reales.
+        if (cuenta.demo) {
+            res.status(403).json({ error: 'La cuenta de demostración ya tiene una clase de prueba.' });
+            return;
+        }
+
         const codigo = typeof req.body?.codigo === 'string' ? req.body.codigo.trim() : '';
         if (!codigo) {
             res.status(400).json({ error: 'Introduce tu código de clase.' });
@@ -285,7 +296,7 @@ export function registrarRutasClases(
 
         const buscarClases = (valor: string) => prisma.classe.findMany({
             where: { OR: [{ codi_alumne: valor }, { codi_professor: valor }] },
-            select: { id: true, codi_alumne: true, codi_professor: true }
+            select: { id: true, codi_alumne: true, codi_professor: true, creadora: { select: { google_id: true } } }
         });
 
         let codigoBuscado = codigo;
@@ -301,6 +312,10 @@ export function registrarRutasClases(
         }
 
         const [clase] = clases;
+        if (esDemo(clase.creadora.google_id)) {
+            res.status(404).json({ error: 'Ese código no corresponde a ninguna clase.' });
+            return;
+        }
         const codigoProfesor = clase.codi_professor === codigoBuscado;
         if (clases.length > 1 || (codigoProfesor && clase.codi_alumne === codigoBuscado)) {
             res.status(409).json({ error: 'Ese código identifica más de un acceso. Pide al administrador que lo revise.' });

@@ -22,20 +22,20 @@
             <p>Accede con tu cuenta de Google.</p>
             <div id="google-button" style="min-height:40px"></div>
             <p id="google-error" class="err" role="alert" hidden></p>
-            <p id="cuenta-activa" hidden><a href="pages/google-perfil.html">Continuar con mi sesión de Google</a></p>
-            <details class="demo">
+            <p id="cuenta-activa" hidden><a href="pages/google-perfil.html">Continuar con mi sesión</a></p>
+            <details class="demo" id="demo" hidden>
                 <summary>Modo de demostración</summary>
-                <p id="aviso-demo">Solo datos ficticios. No introduzcas credenciales reales.</p>
+                <p id="aviso-demo">Acceso a las pantallas reales con datos ficticios.</p>
                 <!-- Formulario del modo de demostración. El botón de Google se carga por separado. -->
                 <form id="login" aria-describedby="aviso-demo">
                     <label for="user">Usuario de prueba
                         <input id="user" autocomplete="off" placeholder="Introduce tu usuario" required>
                     </label>
-                    <label for="pass">Contraseña de prueba
-                        <input id="pass" type="password" autocomplete="off" placeholder="Introduce tu contraseña" required>
+                    <label for="pass">Código privado de demostración
+                        <input id="pass" type="password" autocomplete="off" placeholder="Introduce el código de demostración" required>
                     </label>
-                    <p id="error" class="err" role="alert" hidden>Usuario o contraseña incorrectos.</p>
-                    <button type="submit">Entrar en modo de prueba</button>
+                    <p id="error" class="err" role="alert" hidden>Usuario o código incorrectos.</p>
+                    <button type="submit">Entrar en modo de demostración</button>
                 </form>
                 <p>Acceso rápido</p>
                 <div class="quick-login">
@@ -43,7 +43,7 @@
                     <button type="button" data-role="profesor">Profesor</button>
                     <button type="button" data-role="admin">Administrador</button>
                 </div>
-                <small>Usuarios de prueba: alumno, profesor y admin · Contraseña: 1234</small>
+                <small id="ayuda-demo">Elige un perfil e introduce el código facilitado por el equipo de E-SIMULA.</small>
             </details>
         </main>
         <div class="foot">E-SIMULA 24H Paddock · Prototipo</div>

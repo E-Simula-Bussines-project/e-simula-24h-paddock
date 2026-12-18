@@ -18,6 +18,24 @@ Abrir http://localhost:8000/. Usuarios de prueba: `alumno`, `profesor`, `admin`,
 
 No introduzcas datos personales reales en el prototipo. No guardes credenciales en el frontend ni publiques archivos `.env`. El servidor estático anterior es solo para el prototipo sin secretos: no lo ejecutes sobre una carpeta que contenga credenciales, incluso dentro de `backend/`.
 
+## Demostración conectada a PostgreSQL
+
+En el servidor Express, además de Google, se puede activar el acceso de demostración.
+En el archivo privado `backend/.env` añade:
+
+```dotenv
+DEMO_ACCESS_CODE=TU_CODIGO_PRIVADO_DE_AL_MENOS_8_CARACTERES
+```
+
+Usa un código aleatorio, con letras y números, distinto de 12345678 y de cualquier contraseña de Google; no lo subas a GitHub.
+Reinicia el servidor. La opción de demostración aparecerá en el login: introduce este código y pulsa Alumno, Profesor o Administrador. El código se comparte solo con el cliente autorizado.
+
+Tras el primer acceso válido se crea automáticamente una clase ficticia, un administrador, un profesor y seis alumnos de prueba. Se necesitan el esquema habitual y un único centro configurado. No se modifican las cuentas reales ni se necesita una migración.
+
+El administrador demo solo accede a las clases que ha creado la cuenta de demostración. Las cuentas ficticias ya tienen una clase y no pueden inscribirse en clases reales; las cuentas Google no pueden inscribirse en clases demo. Los cambios de prueba se conservan entre sesiones y son compartidos por quienes reciben el código. Para desactivar la demo, elimina la variable privada y reinicia el servidor.
+
+Comprobaciones antes de entregar: iniciar sesión en los tres perfiles, crear una clase y un equipo, verificar que el admin demo no puede consultar ni eliminar clases reales, probar un código incorrecto, cerrar sesión y confirmar que Google sigue funcionando.
+
 ## Estructura
 
 - `index.html` y `pages/`: pantallas del simulador y login.
