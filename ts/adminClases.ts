@@ -1,6 +1,8 @@
 (function () {
     type Clase = { id: number; nom: string; codi_alumne: string; codi_professor: string };
 
+    type Alumno = { nom: string | null; correu: string };
+
     const formulario = document.querySelector<HTMLFormElement>('#formularioClase')!;
     const nombreClase = document.querySelector<HTMLInputElement>('#nombreClase')!;
     const botonCrear = formulario.querySelector<HTMLButtonElement>('button')!;
@@ -72,6 +74,45 @@
                 }
             });
         }
+        const alumnos = fila.querySelector<HTMLDetailsElement>('[data-alumnos]')!;
+        const listado = alumnos.querySelector<HTMLUListElement>('[data-lista-alumnos]')!;
+        const avisoAlumnos = alumnos.querySelector<HTMLElement>('[data-aviso-alumnos]')!;
+        let cargandoAlumnos = false;
+
+        alumnos.addEventListener('toggle', async () => {
+            if (!alumnos.open || cargandoAlumnos) return;
+
+            cargandoAlumnos = true;
+            listado.hidden = true;
+            listado.replaceChildren();
+            mostrarAviso(avisoAlumnos, 'Cargando alumnos…');
+
+            try {
+                const respuesta = await consultar('clases/' + clase.id + '/alumnos');
+                if (!respuesta) return;
+
+                const { alumnos: inscritos }: { alumnos: Alumno[] } = await respuesta.json();
+                if (inscritos.length === 0) {
+                    mostrarAviso(avisoAlumnos, 'Todavía no hay alumnos en esta clase.');
+                    return;
+                }
+
+                for (const alumno of inscritos) {
+                    const item = document.createElement('li');
+                    item.textContent = alumno.nom && alumno.nom !== alumno.correu
+                        ? alumno.nom + ' · ' + alumno.correu
+                        : alumno.correu;
+                    listado.append(item);
+                }
+                avisoAlumnos.hidden = true;
+                listado.hidden = false;
+            } catch (error) {
+                mostrarAviso(avisoAlumnos, error instanceof Error ? error.message : 'No se pudieron cargar los alumnos.');
+            } finally {
+                cargandoAlumnos = false;
+            }
+        });
+
         lista.append(fila);
     }
 

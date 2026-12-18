@@ -43,6 +43,32 @@ export function registrarRutasClases(
         res.json({ clases });
     });
 
+    router.get('/clases/:id/alumnos', async (req, res) => {
+        if (!await exigirAdministrador(req, res)) return;
+
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
+            res.status(400).json({ error: 'El identificador de clase no es válido.' });
+            return;
+        }
+
+        const clase = await prisma.classe.findUnique({
+            where: { id },
+            select: {
+                alumnes: {
+                    select: { nom: true, correu: true },
+                    orderBy: [{ nom: 'asc' }, { correu: 'asc' }]
+                }
+            }
+        });
+        if (!clase) {
+            res.status(404).json({ error: 'La clase ya no existe.' });
+            return;
+        }
+
+        res.json({ alumnos: clase.alumnes });
+    });
+
     router.post('/clases', async (req, res) => {
         const admin = await exigirAdministrador(req, res);
         if (!admin) return;
