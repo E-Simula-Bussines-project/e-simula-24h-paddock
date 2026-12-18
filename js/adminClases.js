@@ -133,7 +133,7 @@
                 location.replace(new URL('pages/google-perfil.html', document.baseURI).href);
                 return;
             }
-            document.querySelector('#nombreAdmin').textContent = usuario.nombre;
+            mostrarNavegacionGestion(usuario);
             const respuesta = await consultar('clases');
             if (!respuesta)
                 return;
@@ -204,7 +204,8 @@
             cancelarEliminar.disabled = false;
         }
     });
-    document.querySelector('#cerrarSesion').addEventListener('click', async () => {
+    document.querySelector('#cerrarSesion').addEventListener('click', async (evento) => {
+        evento.preventDefault();
         try {
             const respuesta = await consultar('logout', { method: 'POST' });
             if (respuesta) {

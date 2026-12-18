@@ -6,25 +6,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Clases · Administración de E-SIMULA</title>
     <link rel="icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/cliente.css">
     <link rel="stylesheet" href="css/admin-clases.css">
 </head>
 <body>
-    <header class="cabecera-admin">
-        <a href="pages/administracion-clases.html" aria-label="Administración de E-SIMULA">
-            <img src="assets/oficial-logo.png" alt="E-SIMULA 24H Paddock">
-        </a>
-        <div class="cuenta-admin">
-            <span id="nombreAdmin"></span>
-            <button type="button" class="boton-secundario" id="cerrarSesion">Cerrar sesión</button>
-        </div>
-    </header>
-
-    <div class="estructura-admin">
-        <nav class="menu-admin" aria-label="Administración">
-            <p>Administración</p>
-            <a href="pages/administracion-clases.html" aria-current="page">Clases</a>
-        </nav>
-
+    <div id="navegacionGestion" data-rol="admin" hidden></div>
+    <div class="wrap">
         <main class="contenido-admin">
             <h1>Clases</h1>
             <p class="descripcion">Crea clases y consulta los códigos de acceso del alumnado y del profesorado.</p>
@@ -86,6 +76,8 @@
             <button type="submit" class="boton-primario" id="confirmarEliminar">Eliminar clase</button>
         </form>
     </dialog>
+    <script src="js/navegacionGestion.js"></script>
+    <script src="js/menu.js"></script>
     <script src="js/adminClases.js"></script>
 </body>
 </html>

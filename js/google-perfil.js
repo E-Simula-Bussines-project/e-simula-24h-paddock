@@ -175,11 +175,15 @@
             else if (usuario.rol === 'profesor') {
                 document.body.className = 'panelDocente';
                 document.title = usuario.clase + ' · E-SIMULA';
-                document.querySelector('.brand').append(document.querySelector('#pieCuenta'));
+                document.querySelector('main').className = 'wrap';
+                document.querySelector('main > .brand').remove();
+                document.querySelector('#contenidoAcceso').classList.remove('card');
+                document.querySelector('#pieCuenta').hidden = true;
+                mostrarNavegacionGestion(usuario);
                 await cargarClaseProfesor();
             }
             else {
-                abrirSimulador();
+                abrirPerfilAlumno();
             }
         }
         catch (error) {
@@ -269,7 +273,8 @@
             nuevoEquipo.disabled = false;
         }
     });
-    document.querySelector('#logout').addEventListener('click', async () => {
+    async function cerrarSesion(evento) {
+        evento.preventDefault();
         try {
             const res = await fetch(api('logout'), { method: 'POST' });
             if (!res.ok)
@@ -281,11 +286,13 @@
             estado.textContent = 'No se ha podido cerrar la sesión. Inténtalo otra vez.';
             estado.hidden = false;
         }
-    });
-    function abrirSimulador() {
+    }
+    document.querySelector('#logout').addEventListener('click', cerrarSesion);
+    document.querySelector('#salirProfesor').addEventListener('click', cerrarSesion);
+    function abrirPerfilAlumno() {
         sessionStorage.setItem('paddock-google', '1');
         sessionStorage.setItem('paddock-rol', 'alumno');
-        location.replace(new URL('index.html', document.baseURI).href);
+        location.replace(new URL('pages/perfil.html', document.baseURI).href);
     }
     window.addEventListener('pageshow', evento => {
         if (evento.persisted)

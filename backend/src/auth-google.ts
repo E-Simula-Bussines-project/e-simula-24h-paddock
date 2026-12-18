@@ -21,7 +21,8 @@ const seleccionPerfil = {
     id: true,
     classes_professor: { take: 1, select: { nom: true } },
     classe: { select: { nom: true } },
-    equip: { select: { nom: true } },
+    equip: { select: { id: true, nom: true } },
+    classe_id: true,
     rols: { where: { rol: { nom: { in: ['admin', 'profesor'] } } }, select: { rol: { select: { nom: true } } } }
 } satisfies Prisma.usuariSelect;
 
@@ -154,7 +155,17 @@ export function authGoogle(clientId: string, origin: string) {
             res.status(401).json({ error: 'No has iniciat sessió.' });
             return;
         }
-        res.json({ usuario: datosPerfil(usuario, perfil) });
+        // Solo devolvemos los demás miembros de su equipo, sin correos ni identificadores.
+        const companeros = perfil.equip && perfil.classe_id ? await prisma.usuari.findMany({
+            where: {
+                equip_id: perfil.equip.id,
+                classe_id: perfil.classe_id,
+                id: { not: perfil.id }
+            },
+            select: { nom: true, foto_url: true },
+            orderBy: { nom: 'asc' }
+        }) : [];
+        res.json({ usuario: { ...datosPerfil(usuario, perfil), companeros } });
     });
 
     registrarRutasClases(router, async req => {

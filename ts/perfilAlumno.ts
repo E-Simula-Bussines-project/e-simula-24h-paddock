@@ -1,6 +1,30 @@
 (async function () {
     const contenido = document.querySelector<HTMLElement>('#app')!;
 
+    type Companero = { nom: string | null; foto_url: string | null };
+
+    function mostrarCompaneros(lista: HTMLElement, companeros: Companero[]) {
+        for (const companero of companeros) {
+            const fila = document.createElement('li');
+            const nombre = companero.nom || 'Compañero de equipo';
+            const inicial = document.createElement('span');
+            inicial.textContent = nombre.charAt(0).toUpperCase();
+            inicial.setAttribute('aria-hidden', 'true');
+            if (companero.foto_url?.startsWith('https://')) {
+                const foto = document.createElement('img');
+                foto.alt = '';
+                foto.referrerPolicy = 'no-referrer';
+                foto.onerror = () => foto.replaceWith(inicial);
+                foto.src = companero.foto_url;
+                fila.append(foto);
+            } else {
+                fila.append(inicial);
+            }
+            fila.append(nombre);
+            lista.append(fila);
+        }
+    }
+
     function cargarScript(ruta: string): Promise<void> {
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
@@ -34,6 +58,7 @@
                 if (usuario.equipo) {
                     equipo.textContent = usuario.equipo;
                     equipo.classList.remove('empty');
+                    mostrarCompaneros(tarjeta.querySelector<HTMLElement>('#companerosEquipo')!, usuario.companeros ?? []);
                 } else {
                     equipo.textContent = 'El profesor aún no te ha asignado un equipo.';
                 }

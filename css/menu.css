@@ -28,3 +28,8 @@
 @media (max-width:360px){
   .header-right .usr span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+/* La barra se mantiene fija igual que cuando es hija directa de body. */
+#navegacionGestion:not([hidden]) { display: contents }
+#navegacionGestion [hidden], #navegacionGestion[hidden] { display: none !important }
+#navegacionGestion .official-logo { max-width: 100%; object-fit: contain }
