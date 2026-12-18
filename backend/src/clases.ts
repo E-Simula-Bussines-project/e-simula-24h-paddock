@@ -151,30 +151,119 @@ export function registrarRutasClases(
         }
     });
 
-    router.get('/clases-profesor', async (req, res) => {
+    async function exigirProfesor(req: Request, res: Response) {
         const cuenta = await obtenerCuenta(req);
         if (!cuenta) {
             res.status(401).json({ error: 'Inicia sesión con Google.' });
-            return;
+            return null;
         }
         if (!cuenta.profesor) {
             res.status(403).json({ error: 'Esta pantalla es para el profesorado.' });
-            return;
+            return null;
         }
+        return cuenta;
+    }
+
+    router.get('/clases-profesor', async (req, res) => {
+        const cuenta = await exigirProfesor(req, res);
+        if (!cuenta) return;
 
         const clases = await prisma.classe.findMany({
             where: { professor_id: cuenta.id },
-            orderBy: { nom: 'asc' },
+            take: 2,
             select: {
                 id: true,
                 nom: true,
+                codi_alumne: true,
                 alumnes: {
-                    select: { nom: true, correu: true, foto_url: true },
+                    select: { id: true, nom: true, correu: true, foto_url: true, equip_id: true },
                     orderBy: [{ nom: 'asc' }, { correu: 'asc' }]
+                },
+                partides: {
+                    orderBy: { id: 'asc' },
+                    select: {
+                        id: true,
+                        nom: true,
+                        equips: { orderBy: { nom: 'asc' }, select: { id: true, nom: true } }
+                    }
                 }
             }
         });
+        if (clases.length > 1) {
+            res.status(409).json({ error: 'Tienes varias clases asignadas. Pide al administrador que deje solo una.' });
+            return;
+        }
         res.json({ clases });
+    });
+
+    router.post('/clases-profesor/:id/equipos', async (req, res) => {
+        const cuenta = await exigirProfesor(req, res);
+        if (!cuenta) return;
+
+        const claseId = Number(req.params.id);
+        const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : '';
+        const partidaId = req.body?.partidaId;
+        const alumnoIds = req.body?.alumnoIds;
+        const esIdValido = (id: unknown) =>
+            typeof id === 'number' && Number.isInteger(id) && id > 0 && id <= 2_147_483_647;
+
+        if (!esIdValido(claseId) || !nombre || nombre.length > 100 ||
+            (partidaId != null && !esIdValido(partidaId)) ||
+            !Array.isArray(alumnoIds) || alumnoIds.length < 2 || alumnoIds.length > 3 ||
+            !alumnoIds.every(esIdValido) || new Set(alumnoIds).size !== alumnoIds.length) {
+            res.status(400).json({ error: 'Introduce un nombre de hasta 100 caracteres y elige 2 o 3 alumnos distintos.' });
+            return;
+        }
+
+        const alumnosOcupados = new Error('Algún alumno ya tiene equipo o no pertenece a esta clase.');
+
+        try {
+            const resultado = await prisma.$transaction(async tx => {
+                // El bloqueo evita crear dos primeras partidas a la vez para la misma clase.
+                const clases = await tx.$queryRaw<{ id: number }[]>`
+                    SELECT id FROM public.classe WHERE id = ${claseId} AND professor_id = ${cuenta.id} FOR UPDATE
+                `;
+                if (clases.length === 0) return 'clase';
+
+                let partida = partidaId == null
+                    ? await tx.partida.findFirst({ where: { classe_id: claseId }, select: { id: true } })
+                    : await tx.partida.findFirst({ where: { id: partidaId, classe_id: claseId }, select: { id: true } });
+
+                if (partidaId == null && partida) return 'partida';
+                if (partidaId != null && !partida) return 'partida';
+
+                if (!partida) {
+                    partida = await tx.partida.create({
+                        data: { nom: 'Primera partida', classe_id: claseId, estat: 'pendent' },
+                        select: { id: true }
+                    });
+                }
+
+                // El esquema valida los 2 o 3 miembros al terminar la transacción.
+                const equipo = await tx.equip.create({
+                    data: { nom: nombre, partida_id: partida.id },
+                    select: { id: true }
+                });
+                const asignados = await tx.usuari.updateMany({
+                    where: { id: { in: alumnoIds }, classe_id: claseId, equip_id: null },
+                    data: { equip_id: equipo.id }
+                });
+                if (asignados.count !== alumnoIds.length) throw alumnosOcupados;
+
+                return 'creado';
+            });
+
+            if (resultado === 'clase') {
+                res.status(404).json({ error: 'No tienes esa clase asignada.' });
+            } else if (resultado === 'partida') {
+                res.status(409).json({ error: 'Selecciona una partida de tu clase y vuelve a intentarlo.' });
+            } else {
+                res.status(201).json({ mensaje: 'Equipo creado.' });
+            }
+        } catch (error) {
+            if (error !== alumnosOcupados) throw error;
+            res.status(409).json({ error: alumnosOcupados.message });
+        }
     });
 
     router.post('/inscripcion-clase', async (req, res) => {
