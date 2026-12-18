@@ -3,6 +3,10 @@
     const inscripcion = document.querySelector('#inscripcion');
     const cuenta = document.querySelector('#cuenta');
     const formularioInscripcion = document.querySelector('#formularioInscripcion');
+    const formularioProfesor = document.querySelector('#formularioProfesor');
+    const panelProfesor = document.querySelector('#panelProfesor');
+    const clasesProfesor = document.querySelector('#clasesProfesor');
+    const avisoClasesProfesor = document.querySelector('#avisoClasesProfesor');
     const api = (ruta) => new URL('api/auth/' + ruta, document.baseURI).href;
     const login = () => location.replace(new URL('pages/login.html', document.baseURI).href);
     async function enviarFormulario(ruta, datos, formulario, mensaje, alCompletar) {
@@ -31,6 +35,50 @@
             boton.disabled = false;
         }
     }
+    async function cargarClasesProfesor() {
+        panelProfesor.hidden = false;
+        avisoClasesProfesor.hidden = false;
+        avisoClasesProfesor.textContent = 'Cargando clases…';
+        const respuesta = await fetch(api('clases-profesor'), { cache: 'no-store' });
+        if (respuesta.status === 401)
+            return login();
+        if (!respuesta.ok)
+            throw new Error('No se pudieron cargar tus clases.');
+        const { clases } = await respuesta.json();
+        clasesProfesor.replaceChildren();
+        for (const clase of clases) {
+            const detalle = document.createElement('details');
+            const titulo = document.createElement('summary');
+            titulo.textContent = clase.nom + ' · ' + clase.alumnes.length + ' inscritos';
+            detalle.append(titulo);
+            const lista = document.createElement('ul');
+            for (const alumno of clase.alumnes) {
+                const fila = document.createElement('li');
+                if (alumno.foto_url?.startsWith('https://')) {
+                    const fotoAlumno = document.createElement('img');
+                    fotoAlumno.src = alumno.foto_url;
+                    fotoAlumno.alt = '';
+                    fotoAlumno.width = 32;
+                    fotoAlumno.height = 32;
+                    fila.append(fotoAlumno, ' ');
+                }
+                const nombre = alumno.nom && alumno.nom !== alumno.correu ? alumno.nom + ' · ' : '';
+                fila.append(nombre + alumno.correu);
+                lista.append(fila);
+            }
+            if (clase.alumnes.length === 0) {
+                const mensaje = document.createElement('p');
+                mensaje.textContent = 'Todavía no hay alumnos en esta clase.';
+                detalle.append(mensaje);
+            }
+            else {
+                detalle.append(lista);
+            }
+            clasesProfesor.append(detalle);
+        }
+        avisoClasesProfesor.hidden = clases.length > 0;
+        avisoClasesProfesor.textContent = 'Todavía no tienes clases vinculadas.';
+    }
     async function cargarCuenta() {
         try {
             const res = await fetch(api('me'), { cache: 'no-store' });
@@ -53,7 +101,13 @@
             }
             document.querySelector('#pieCuenta').hidden = false;
             estado.hidden = true;
-            if (!usuario.clase) {
+            document.querySelector('#inscripcionProfesor').hidden = false;
+            inscripcion.hidden = true;
+            cuenta.hidden = true;
+            if (usuario.rol === 'profesor') {
+                await cargarClasesProfesor();
+            }
+            else if (!usuario.clase) {
                 inscripcion.hidden = false;
             }
             else {
@@ -74,6 +128,15 @@
         const mensaje = document.querySelector('#mensajeInscripcion');
         // Entramos en el simulador únicamente cuando el servidor confirma la inscripción.
         void enviarFormulario('inscripcion-clase', { codigo }, formularioInscripcion, mensaje, abrirSimulador);
+    });
+    formularioProfesor.addEventListener('submit', evento => {
+        evento.preventDefault();
+        const codigo = formularioProfesor.querySelector('#codigoProfesor').value.trim();
+        const mensaje = document.querySelector('#mensajeProfesor');
+        void enviarFormulario('inscripcion-profesor', { codigo }, formularioProfesor, mensaje, () => {
+            formularioProfesor.reset();
+            void cargarCuenta();
+        });
     });
     document.querySelector('#logout').addEventListener('click', async () => {
         try {

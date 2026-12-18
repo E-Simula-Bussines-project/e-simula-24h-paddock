@@ -34,6 +34,24 @@
                 <button id="demo" type="button">Entrar en el simulador</button>
             </section>
 
+            <section id="panelProfesor" aria-labelledby="tituloProfesor" hidden>
+                <h1 id="tituloProfesor">Mis clases</h1>
+                <p id="avisoClasesProfesor" role="status" hidden></p>
+                <div id="clasesProfesor"></div>
+            </section>
+
+            <section id="inscripcionProfesor" aria-labelledby="tituloInscripcionProfesor" hidden>
+                <h2 id="tituloInscripcionProfesor">Vincular una clase como profesor</h2>
+                <form id="formularioProfesor">
+                    <label for="codigoProfesor">Código de profesor
+                        <input id="codigoProfesor" class="codigo-clase" autocomplete="off"
+                            autocapitalize="characters" spellcheck="false" required>
+                    </label>
+                    <p class="err" id="mensajeProfesor" role="status" hidden></p>
+                    <button type="submit">Vincular clase</button>
+                </form>
+            </section>
+
             <div class="pie-cuenta" id="pieCuenta" hidden>
                 <div class="identidad">
                     <img id="foto" alt="" width="34" height="34" hidden>

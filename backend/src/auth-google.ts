@@ -20,17 +20,25 @@ const seleccionPerfil = {
     id: true,
     classe: { select: { nom: true } },
     equip: { select: { nom: true } },
-    rols: { where: { rol: { nom: 'admin' } }, select: { rol_id: true } }
+    rols: { where: { rol: { nom: { in: ['admin', 'profesor'] } } }, select: { rol: { select: { nom: true } } } }
 } as const;
 
 function buscarPerfil(googleId: string) {
     return prisma.usuari.findUnique({ where: { google_id: googleId }, select: seleccionPerfil });
 }
 
+function obtenerRoles(perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
+    return {
+        admin: perfil.rols.some(({ rol }) => rol.nom === 'admin'),
+        profesor: perfil.rols.some(({ rol }) => rol.nom === 'profesor')
+    };
+}
+
 function datosPerfil(usuario: UsuarioGoogle, perfil: NonNullable<Awaited<ReturnType<typeof buscarPerfil>>>) {
+    const { admin, profesor } = obtenerRoles(perfil);
     return {
         ...usuario,
-        rol: perfil.rols.length > 0 ? 'admin' : 'alumno',
+        rol: admin ? 'admin' : profesor ? 'profesor' : 'alumno',
         clase: perfil.classe?.nom ?? null,
         equipo: perfil.equip?.nom ?? null
     };
@@ -150,7 +158,7 @@ export function authGoogle(clientId: string, origin: string) {
     registrarRutasClases(router, async req => {
         const usuario = sesion(req);
         const perfil = usuario && await buscarPerfil(usuario.googleId);
-        return perfil ? { id: perfil.id, admin: perfil.rols.length > 0 } : null;
+        return perfil ? { id: perfil.id, ...obtenerRoles(perfil) } : null;
     });
 
     router.post('/logout', (req, res) => {
@@ -180,7 +188,7 @@ export function authGoogle(clientId: string, origin: string) {
         if (!perfil) {
             cerrarSesion(req, res);
             res.redirect('/pages/login.html');
-        } else if (perfil.rols.length === 0 && (panelAdmin || !perfil.classe)) {
+        } else if (!obtenerRoles(perfil).admin && (panelAdmin || !perfil.classe)) {
             // Aunque se conozca la dirección, el panel requiere un rol de administrador.
             res.redirect('/pages/google-perfil.html');
         } else {
